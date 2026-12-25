@@ -1,0 +1,39 @@
+{
+  "stage": "S00",
+  "stage_name": "Repository and runtime inventory",
+  "collected_at": "2026-12-25T22:20:00+08:00",
+  "collector": "Hermes Agent (desktop session) via ssh cluster195-root -> node13",
+  "git_commit_at_start": "abcad20",
+  "config_fingerprint": "fp-s00-2026-12-25-abcad20",
+  "method": "remote read-only shell probes from the Windows workstation; no production change",
+  "tests": [
+    {"id": "S00-T01", "test": "repository accessible", "command": "git clone https://github.com/jushinpon/vLLM_installation_dgx_v22 (via gh) ; git -C … log --oneline -3", "actual": "cloned; HEAD abcad20 'Raise default gateway concurrency to four'; remote branch multimodal exists", "result": "PASS"},
+    {"id": "S00-T02", "test": "existing scripts identified", "command": "ls *.pl *.sh | wc -l", "actual": "21 top-level scripts; plus Perl_gateway/, patches/, patch_20260630/", "result": "PASS"},
+    {"id": "S00-T03", "test": "production repo present on master and node13", "command": "ls -d /home/vLLM_installation_dgx_v22; git log --oneline -3", "actual": "present on both hosts at abcad20; clean tree on master", "result": "PASS"},
+    {"id": "S00-T04", "test": "hardware verified (node13)", "command": "nvidia-smi; nproc; uname -a", "actual": "NVIDIA GB10, driver 580.159.03, CUDA 13.0, aarch64, 20 cores, 34C, 0% util", "result": "PASS"},
+    {"id": "S00-T05", "test": "operating systems verified", "command": "cat /etc/os-release (node13); cat /etc/redhat-release (master)", "actual": "node13 Ubuntu 24.04.4 LTS kernel 6.17.0-1021-nvidia; master CentOS 8.5.2111 kernel 4.18.0-348.7.1.el8_5 x86_64", "result": "PASS"},
+    {"id": "S00-T06", "test": "memory and storage recorded", "command": "free -m; df -h", "actual": "node13 124546 MiB total, 119913 used, 4632 available, 16G swap (555M used), disk 916G/403G used/467G free; master 31 GiB mem, / 120G 69% used, /home 472G free", "result": "PASS"},
+    {"id": "S00-T07", "test": "existing Python environments identified", "command": "ls /local_opt; ls /local_opt/vllm-install-qwen38-v0271", "actual": "current install dir + legacy /local_opt/vllm-install + three dated .bak envs; .vllm venv inside", "result": "PASS"},
+    {"id": "S00-T08", "test": "existing vLLM identified", "command": ".vllm/bin/python -c 'import vllm,torch,transformers'", "actual": "vllm 0.27.2.dev0+g6e448d0ea.d20260923, torch 2.13.0+cu130, transformers 5.17.0", "result": "PASS"},
+    {"id": "S00-T09", "test": "existing services identified", "command": "systemctl is-active nginx; ss -ltnp; ps -eo pid,args | grep vllm", "actual": "master: nginx active on :9000 (nginx 1.14.1, SELinux Enforcing); node13: vLLM PID 4037986 on :8000, no systemd unit, no cron, uptime 51 d", "result": "PASS"},
+    {"id": "S00-T10", "test": "deployment topology identified", "command": "gateway_config.json; tcp/nginx config", "actual": "students -> master:9000 nginx (token map, 60 rpm, 2/4/6 limit_conn) -> node13:8000 vLLM, served mel_llm", "result": "PASS"},
+    {"id": "S00-T11", "test": "existing benchmark identified", "command": "ls *.pl *.sh; grep README", "actual": "benchmark_vllm_token_rate_v022_qwen35b.pl, run_model_benchmarks.sh, run_vllm_sweep.sh, nemotron_param_sweep.sh, opencode_quality_ab.sh; result CSVs/logs present", "result": "PASS"},
+    {"id": "S00-T12", "test": "existing watchdog identified", "command": "ls -la /usr/local/sbin/vllm_qwen35b_watchdog.sh; cat; crontab -l | grep vllm", "actual": "6737 B script, cron */2 * * * * (flock), real chat-completion probe, 3 fails -> backend-restart, 900 s cooldown, 1500 s maintenance marker max age; state dir has 1626 forensics dirs; log has 6 restarts, latest 2026-12-25 06:42-06:46", "result": "PASS"},
+    {"id": "S00-T13", "test": "existing cron jobs identified", "command": "crontab -l (master)", "actual": "watchdog * /2; cluster housekeeping jobs; none for vLLM on node13", "result": "PASS"},
+    {"id": "S00-T14", "test": "maintenance markers identified", "command": "read watchdog script", "actual": "/var/lib/vllm_qwen35b_watchdog/maintenance and fail_count, last_restart_epoch; manager writes marker before planned loads", "result": "PASS"},
+    {"id": "S00-T15", "test": "authentication architecture identified", "command": "cat /etc/nginx/conf.d/vllm-gateway.conf (tokens redacted); students_tokens.json keys only", "actual": "Bearer token -> $gw_student_id map (20 students, all enabled), limit_req 60 r/m, limit_conn per-class, /metrics auth-gated, /healthz open; no permission.json file exists on master under /local_opt/lab-vllm-gateway or /etc/nginx", "result": "PASS"},
+    {"id": "S00-T16", "test": "required access and permission levels recorded", "command": "ssh BatchMode probes", "actual": "key-based root SSH to master; passwordless root SSH master->node13; SELinux enforcing; no sudo prompts", "result": "PASS"},
+    {"id": "S00-T17", "test": "secrets not written into evidence", "command": "manual review of artifacts", "actual": "token values masked; no private keys; evidence contains counts and key names only", "result": "PASS"},
+    {"id": "S00-T18", "test": "no production change made", "command": "git status on master repo; no write commands executed", "actual": "tree clean at abcad20; only read commands executed", "result": "PASS"}
+  ],
+  "findings": [
+    "deploy_nginx_gateway_v022_qwen35b.pl status prints full student tokens in plaintext (security defect, S13/S17)",
+    "no systemd supervision of vLLM on node13; reboot requires manual relaunch",
+    "only ~4.6 GiB memory available on node13 at idle with gpu-memory-utilization 0.85",
+    "nvidia-smi reports GB10 GPU memory as 'Not Supported' (unified memory) — use vLLM /metrics and free -m",
+    "running vLLM uses --tool-call-parser qwen3_coder; on-disk launch_vllm_v022_qwen35b_node13.sh has qwen3_xml",
+    "no Bifrost installed anywhere in the current production path",
+    "no permission.json found in the currently inspected paths"
+  ],
+  "result": "PASS"
+}
