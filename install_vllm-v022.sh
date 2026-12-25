@@ -66,7 +66,7 @@ Usage: $0 [OPTIONS]
 Options:
   --install-dir DIR       Install directory (default: /local_opt/vllm-install)
   --vllm-version VER      vLLM version/tag (default: v0.22.0)
-  --profile NAME          standard (legacy) or qwen38-v0271 (default: standard)
+  --profile NAME          standard (legacy), qwen38-v0271, or qwen4-v036 (default: standard)
   --python-version VER    Python version for venv (default: 3.12)
   --force-clean           Remove existing install dir before starting
   --model-id ID           HuggingFace model ID
@@ -112,6 +112,23 @@ configure_profile() {
       # CUDA C++ extensions on the shared GB10 host are memory intensive. Keep
       # the production vLLM service responsive while the new runtime is built.
       BUILD_PARALLEL_LEVEL="4"
+      ;;
+    qwen4-v036)
+      # Qwen4-35B-A3B (replaces Qwen3.8-27B): needs vLLM >= 0.36.0 (recipe
+      # min_vllm_version 0.36.0); torch 2.14.0 / torchvision 0.29.2 per
+      # requirements/cuda.txt of v0.36.0. No DFlash2 patch for this profile.
+      VLLM_VERSION="v0.36.0"
+      PYTORCH_VERSION="2.14.0"
+      TORCHVISION_VERSION="0.29.1"
+      INSTALL_TORCHAUDIO="0"
+      MODEL_ID="Qwen/Qwen4-35B-A3B-FP8"
+      SERVED_MODEL_NAME="mel_llm"
+      MAX_MODEL_LEN="131072"
+      MAX_NUM_SEQS="10"
+      MAX_NUM_BATCHED_TOKENS="16384"
+      GPU_MEMORY_UTILIZATION="0.85"
+      RESOLVE_VLLM_DEPS="1"
+      BUILD_PARALLEL_LEVEL="8"
       ;;
     *)
       log_error "Unknown profile: $PROFILE"
@@ -246,6 +263,19 @@ clone_vllm() {
   log_success "vLLM source cloned"
 }
 
+apply_qwen4_compat() {
+  # vLLM v0.36.0 requirements/cuda.txt pins torchvision==0.29.2, which has no
+  # aarch64 wheel on PyPI nor on download.pytorch.org/whl/cu130 (max 0.29.1).
+  # torchvision 0.29.1+cu130 exists for torch 2.14.0 and is compatible; relax
+  # the pin inside the cloned vLLM source only.
+  [[ "$PROFILE" == "qwen4-v036" ]] || return 0
+  local req="${INSTALL_DIR}/vllm/requirements/cuda.txt"
+  if [[ -f "$req" ]]; then
+    sed -i 's/torchvision==0\.29\.2/torchvision==0.29.1/g' "$req"
+    log_info "Qwen4 compat: torchvision pin relaxed to 0.29.1 in requirements/cuda.txt ($(grep -n torchvision "$req" | head -1))"
+  fi
+}
+
 apply_qwen38_dflash2_patch() {
   [[ "$PROFILE" == "qwen38-v0271" ]] || return 0
   local patch_script="$SCRIPT_DIR/apply_vllm_dflash2_patch_20261020.sh"
@@ -373,6 +403,7 @@ main() {
   install_pytorch
   install_dependencies
   clone_vllm
+  apply_qwen4_compat
   apply_qwen38_dflash2_patch
   build_vllm
   verify_installation

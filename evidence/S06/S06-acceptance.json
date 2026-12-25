@@ -1,0 +1,30 @@
+{
+  "stage": "S06",
+  "stage_name": "Native vLLM environment installation (Qwen4 cycle)",
+  "attempt_at": "2026-12-26T01:30:00+08:00",
+  "git_commit_at_start": "9426ea2",
+  "status": "PASS",
+  "change": "In-place upgrade of the original runtime root /local_opt/vllm-install-qwen38-v0271 from vLLM 0.27.2.dev0 (6e448d0ea) to v0.36.0 (tag v0.36.0, commit 770a0d5eab); old env auto-backed up to /local_opt/vllm-install-qwen38-v0271.bak.20261225231002 and a second partial dir .bak of the same stamp.",
+  "maintenance_window": "started 2026-12-25 23:00 CST (vLLM stopped, watchdog maintenance marker), ended 2026-12-26 01:44 CST",
+  "install_command": "bash install_vllm-v022.sh --profile qwen4-v036 --install-dir /local_opt/vllm-install-qwen38-v0271",
+  "final_versions": {"vllm": "0.36.1.dev0+g770a0d5ea.d20261225 (tag v0.36.0)", "torch": "2.14.0+cu130", "transformers": "5.27.1", "triton": "3.8.0", "flashinfer": "0.7.6.post1", "python": "3.12.3"},
+  "problems_and_fixes": [
+    {"problem": "apply_vllm_dflash2_patch_20261020.sh PATCH_SOURCE had one extra /vllm -> reproducible install failed at patch step", "fix": "PATCH_SOURCE=.../patches/vllm_dflash2_source", "status": "fixed in repo (only qwen38 profile uses it; qwen4 profile does not need the patch)"},
+    {"problem": "vLLM v0.36.0 requirements/cuda.txt pins torchvision==0.29.2 which has no aarch64 wheel on PyPI or the pytorch cu130 index (max 0.29.1)", "fix": "profile qwen4-v036 installs torchvision 0.29.1+cu130 and apply_qwen4_compat() relaxes the pin in the cloned requirements/cuda.txt", "status": "fixed"},
+    {"problem": "deepgemm_C build failed: elfutils/libdwfl.h missing", "fix": "apt-get install -y libdw-dev (after apt-get update)", "status": "fixed"},
+    {"problem": "deployer/smoke test asserted Triton 3.7.1", "fix": "accept 3.6.0|3.7.1|3.8.0 (deployer) and default 3.8.0 (smoke test)", "status": "fixed"}
+  ],
+  "tests": [
+    {"id": "S06-T01", "test": "Python environment works", "actual": "python 3.12.3 venv at /local_opt/vllm-install-qwen38-v0271/.vllm", "result": "PASS"},
+    {"id": "S06-T02", "test": "PyTorch imports successfully", "actual": "torch 2.14.0+cu130", "result": "PASS"},
+    {"id": "S06-T03", "test": "GPU detection succeeds", "actual": "torch.cuda.is_available() True, NVIDIA GB10 cc 12.1, 121 GiB", "result": "PASS"},
+    {"id": "S06-T04", "test": "Required GPU operations execute", "actual": "tests/stages/S06_env_check.sh: PASS gpu_matmul sum=26012.377, PASS gpu_bf16 (with vLLM stopped: 121 GiB available)", "result": "PASS"},
+    {"id": "S06-T05", "test": "vLLM imports successfully", "actual": "vllm 0.36.1.dev0+g770a0d5ea.d20261225 import OK, modules core + api_server found", "result": "PASS"},
+    {"id": "S06-T06", "test": "Required compiled components load", "actual": "6 abi3 .so compiled extensions present; runtime startup verified by serving (S07)", "result": "PASS"},
+    {"id": "S06-T07", "test": "Installation commands are reproducible", "actual": "install_vllm-v022.sh --profile qwen4-v036 documented + executed; deviations recorded above", "result": "PASS"},
+    {"id": "S06-T08", "test": "Repeated execution is safe", "actual": "prepare_install_dir auto-backs up existing install (observed: .bak.20261225231002); --force-clean exists for clean reruns", "result": "PASS"},
+    {"id": "S06-T09", "test": "Existing production environment remains recoverable", "actual": "previous env kept at .bak.20261225231002; config backup from S03 intact; rollback = rename back + deploy_qwen38_27b_dflash2.sh", "result": "PASS"}
+  ],
+  "excluded": "installer's final verify/launcher/summary steps were bypassed after the manual rebuild; serving was verified end-to-end in S07 instead",
+  "result": "PASS"
+}

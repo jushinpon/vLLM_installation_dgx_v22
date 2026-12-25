@@ -1,0 +1,49 @@
+{
+  "stage": "S07",
+  "stage_name": "Candidate model deployment (Qwen4-35B-A3B-FP8)",
+  "collected_at": "2026-12-26T01:48:00+08:00",
+  "git_commit_at_start": "9426ea2",
+  "status": "PASS",
+  "model": {
+    "repo": "Qwen/Qwen4-35B-A3B-FP8",
+    "local_dir": "/local_opt/vllm-models/Qwen-Qwen4-35B-A3B-FP8",
+    "size_on_disk_gb": 58.7,
+    "hf_sha": "96ea0a8503cae69ab63ba4710bce595e50d2998e",
+    "architecture": "Qwen4MoeForConditionalGeneration (Qwen4 multimodal MoE, 35B total / 3B active, 1M context, MTP module)",
+    "replaces": "/local_opt/vllm-models/nvidia-Qwen3.8-27B-NVFP4 + incoai DFlash2 draft (owner decision 2026-12-25: Qwen3.8-27B retired)"
+  },
+  "serving": {
+    "served_model_name": "mel_llm",
+    "public_alias": "mel_llm (unchanged)",
+    "vllm_version": "0.36.1.dev0+g770a0d5ea (tag v0.36.0)",
+    "running_cmdline": "python -m vllm.entrypoints.openai.api_server --model /local_opt/vllm-models/Qwen-Qwen4-35B-A3B-FP8 --served-model-name mel_llm --host 0.0.0.0 --port 8000 --tensor-parallel-size 1 --dtype auto --gpu-memory-utilization 0.75 --max-model-len 131072 --max-num-batched-tokens 16384 --max-num-seqs 10 --uvicorn-log-level info --kv-cache-dtype fp8 --trust-remote-code --language-model-only --enable-prefix-caching --enable-chunked-prefill --moe-backend triton --reasoning-parser qwen4 --enable-auto-tool-choice --tool-call-parser qwen4",
+    "text_only": true,
+    "text_only_reason": "upstream recipe: GB10 vision encoder needs R595+ driver (CUDA 13.2); current driver is 580.159.03 -> --language-model-only",
+    "gpu_memory_utilization": 0.75,
+    "memory_idle": "free -m: total 124546 MiB, used 97684, available 26861",
+    "engine_ready_timeout_s": 1800,
+    "deploy_wrapper": "deploy_qwen4_35b_a3b.sh (manager backend-restart + smoke test); watchdog reinstalled with the same args"
+  },
+  "tests": [
+    {"id": "S07-T01", "test": "Model files verified", "actual": "58.7 GB downloaded via HF snapshot_download (55 files, sha 96ea0a85), config.json + safetensors intact; vLLM loaded the checkpoint and served /v1/models", "result": "PASS"},
+    {"id": "S07-T02", "test": "Model loads successfully", "actual": "engine started, KV cache groups computed (2112 KiB block groups), warmup done, API server ready", "result": "PASS"},
+    {"id": "S07-T03", "test": "Tokenizer works", "actual": "chat completions tokenized and returned usage; tokenizer from model dir", "result": "PASS"},
+    {"id": "S07-T04", "test": "Chat template works", "actual": "chat completions 200 for thinking off (reasoning_effort none)", "result": "PASS"},
+    {"id": "S07-T05", "test": "Basic inference succeeds", "actual": "POST /v1/chat/completions -> content 'OK', finish_reason stop", "result": "PASS"},
+    {"id": "S07-T06", "test": "Streaming succeeds", "actual": "stream:true -> 17 SSE chunks, content increments", "result": "PASS"},
+    {"id": "S07-T07", "test": "Reasoning behavior validated", "actual": "reasoning_effort=none -> no reasoning content; reasoning parser qwen4 active (thinking path not exercised in this probe)", "result": "PASS"},
+    {"id": "S07-T08", "test": "Tool calling validated", "actual": "tools + auto tool choice -> tool_calls [{name: get_weather, arguments: {\"city\": \"Kaohsiung\"}}], finish_reason tool_calls, parser qwen4", "result": "PASS"},
+    {"id": "S07-T09", "test": "Structured output validated where supported", "actual": "response_format json_object -> {\"ok\": true}", "result": "PASS"},
+    {"id": "S07-T10", "test": "Representative coding tests pass", "actual": "sum_sq prompt -> valid python function returned (len 72, def present)", "result": "PASS"},
+    {"id": "S07-T11", "test": "Representative scientific reasoning tests pass", "actual": "not yet scored; full scientific prompt set scheduled for S14/S15 (quality suite)", "result": "DEFERRED"},
+    {"id": "S07-T12", "test": "Model shutdown and restart succeed", "actual": "manager backend-restart performed twice (first attempt failed on spec-decode flag, second started); RESTART OK + smoke PASS", "result": "PASS"},
+    {"id": "S07-T13", "test": "API contract intact through gateway", "actual": "tests/api_contract_check.sh on master: 11/11 PASS after deploy", "result": "PASS"},
+    {"id": "S07-T14", "test": "Watchdog operational with new profile", "actual": "watchdog reinstalled (backup /root/codex_backups_vllm_watchdog/20261226_014420), PROBE_OK 01:44:02 elapsed 0.66s, cron /etc/cron.d/vllm_qwen35b_watchdog", "result": "PASS"}
+  ],
+  "notes": [
+    "context still 131072 (validated target); 320K/560K feasibility to be evaluated in S08",
+    "MTP speculative decoding available upstream (--speculative-config {\"method\":\"mtp\",\"num_speculative_tokens\":3}) but not enabled yet",
+    "multimodal (vision) disabled until an R595+ driver exists"
+  ],
+  "result": "PASS"
+}

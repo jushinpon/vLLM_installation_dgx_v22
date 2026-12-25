@@ -9,7 +9,7 @@
 #
 # Purpose:
 #   - Verify the current vLLM environment created by install_vllm-v022.sh.
-#   - Verify PyTorch CUDA, Triton 3.7.1, vLLM import, and GB10 native extension.
+#   - Verify PyTorch CUDA, Triton (3.8.0 for vLLM v0.36), vLLM import, and GB10 native extension.
 #   - Reuse an existing vLLM server if it is already responding.
 #   - Otherwise start a vLLM OpenAI-compatible API server.
 #   - Test /v1/models.
@@ -50,7 +50,7 @@ CHAT_MAX_TOKENS="256"
 CHAT_TEMPERATURE="0"
 REASONING_PARSER="qwen3"
 TOOL_CALL_PARSER="qwen3_xml"
-EXPECTED_TRITON_VERSION="3.7.1"
+EXPECTED_TRITON_VERSION="3.8.0"
 KV_CACHE_DTYPE="fp8"
 LIMIT_MM_PER_PROMPT='{"image":4}'
 DEFAULT_CHAT_TEMPLATE_KWARGS='{"enable_thinking":false}'
@@ -179,7 +179,7 @@ Model/server options:
 
   --expected-triton-version VERSION
       Required Triton version prefix.
-      Default: 3.7.1
+      Default: 3.8.0
 
   --no-reasoning-parser
       Do not pass --reasoning-parser.

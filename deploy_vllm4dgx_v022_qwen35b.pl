@@ -361,10 +361,9 @@ sub ensure_runtime_ready {
     my $probe = decode_json(python_json(python_probe_code()));
     die "vLLM validation failed in current venv\n" unless $probe->{ok};
     die "CUDA is not available to PyTorch/vLLM in current venv\n" unless $probe->{cuda_available};
-    # The Qwen3.8 v0.27.2 installation uses Triton 3.7.1; the older
-    # v0.22.1 stack uses 3.6.0. Both are known-good with their paired vLLM.
-    die "Expected Triton 3.6.0 or 3.7.1, got $probe->{triton_version}\n"
-        unless ($probe->{triton_version} || '') =~ /^(?:3\.6\.0|3\.7\.1)/;
+    # vLLM v0.22.1 uses Triton 3.6.0, v0.27.2 uses 3.7.1, v0.36.0 (Qwen4) uses 3.8.0.
+    die "Expected Triton 3.6.0, 3.7.1 or 3.8.0, got $probe->{triton_version}\n"
+        unless ($probe->{triton_version} || '') =~ /^(?:3\.6\.0|3\.7\.1|3\.8\.0)/;
 
     # verify_symbol(); # DISABLED for SM120 Blackwell - using moe-backend triton
     verify_api_entrypoint();
@@ -561,6 +560,7 @@ export TRITON_PTXAS_PATH="/usr/local/cuda/bin/ptxas"
 export TORCH_CUDA_ARCH_LIST="12.1a"
 export HF_HUB_ENABLE_HF_TRANSFER="1"
 export VLLM_WORKER_MULTIPROC_METHOD="spawn"
+export VLLM_ENGINE_READY_TIMEOUT_S=1800
 
 CMD=(
   python -m vllm.entrypoints.openai.api_server

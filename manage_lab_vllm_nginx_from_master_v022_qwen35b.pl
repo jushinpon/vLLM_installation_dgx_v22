@@ -202,14 +202,14 @@ sub backend_action {
         push @cmd, $OPT{language_model_only}
             ? '--language-model-only'
             : '--no-language-model-only';
-        push @cmd, "--limit-mm-per-prompt=$OPT{limit_mm_per_prompt}" if $OPT{limit_mm_per_prompt};
-        push @cmd, "--default-chat-template-kwargs=$OPT{default_chat_template_kwargs}" if $OPT{default_chat_template_kwargs};
-        push @cmd, "--speculative-config=$OPT{speculative_config}" if $OPT{speculative_config};
-        push @cmd, "--speculative-method=$OPT{speculative_method}" if $OPT{speculative_method};
-        push @cmd, "--speculative-model=$OPT{speculative_model}" if $OPT{speculative_model};
-        push @cmd, "--num-speculative-tokens=$OPT{num_speculative_tokens}" if $OPT{num_speculative_tokens};
-        push @cmd, "--performance-mode=$OPT{performance_mode}" if $OPT{performance_mode};
-        push @cmd, "--optimization-level=$OPT{optimization_level}" if $OPT{optimization_level} ne '';
+        push @cmd, "--limit-mm-per-prompt=$OPT{limit_mm_per_prompt}";
+        push @cmd, "--default-chat-template-kwargs=$OPT{default_chat_template_kwargs}";
+        push @cmd, "--speculative-config=$OPT{speculative_config}";
+        push @cmd, "--speculative-method=$OPT{speculative_method}";
+        push @cmd, "--speculative-model=$OPT{speculative_model}";
+        push @cmd, "--num-speculative-tokens=$OPT{num_speculative_tokens}";
+        push @cmd, "--performance-mode=$OPT{performance_mode}";
+        push @cmd, "--optimization-level=$OPT{optimization_level}";
         push @cmd, '--disable-thinking' if $OPT{disable_thinking};
         push @cmd, "--api-key=$OPT{backend_api_key}" if $OPT{backend_api_key};
         push @cmd, '--smoke-test-after-start' if $OPT{smoke_test_after_start};

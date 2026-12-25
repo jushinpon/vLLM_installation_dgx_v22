@@ -5,7 +5,7 @@ SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 SOURCE_ROOT="/local_opt/vllm-install-qwen38-v0271/vllm"
 BASE_COMMIT="6e448d0ea9bf3d88d898b65449ca6dc2aec170ac"
 PATCH_FILE="$SCRIPT_DIR/patches/vllm_dflash2_20261020.patch"
-PATCH_SOURCE="$SCRIPT_DIR/patches/vllm_dflash2_source/vllm"
+PATCH_SOURCE="$SCRIPT_DIR/patches/vllm_dflash2_source"
 
 while [[ $# -gt 0 ]]; do
   case "$1" in

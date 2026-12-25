@@ -6,9 +6,9 @@
   "branch": "v5-stage-gated",
   "base_commit": "abcad20",
   "current_commit": "9b3910b",
-  "current_stage": "S06",
+  "current_stage": "S08",
   "current_ticket": null,
-  "last_update": "2026-12-25T22:58:00+08:00",
+  "last_update": "2026-12-26T01:50:00+08:00",
   "stage_dependencies": {
     "S00": [],
     "S01": [
@@ -156,20 +156,23 @@
       "updated_at": "2026-12-25T22:47:51+0800"
     },
     "S06": {
-      "status": "BLOCKED",
-      "evidence": "evidence/S06/S06-attempt1.json",
+      "status": "PASS",
+      "evidence": "evidence/S06/S06-acceptance.json",
       "attempt": 1,
-      "notes": "GPU op inside the existing candidate env fails with CUDA OOM because production vLLM holds 119.9/124.5 GiB (available 4.1-4.6 GiB). Fresh candidate env build + GPU validation need a maintenance window with vLLM stopped.",
-      "blocked_kind": "external",
-      "blocked_reason": "maintenance window for node13 (stop vLLM ~90 min)"
+      "notes": "vLLM v0.36.0 (tag, 770a0d5eab) installed into original root /local_opt/vllm-install-qwen38-v0271; old env backed up .bak.20261225231002; fixes: dflash patch path, torchvision 0.29.1, libdw-dev, triton 3.8.0 accept",
+      "blocked_kind": null,
+      "blocked_reason": null,
+      "git_commit": "PENDING"
     },
     "S07": {
-      "status": "PENDING",
-      "evidence": null,
-      "attempt": 0
+      "status": "PASS",
+      "evidence": "evidence/S07/S07-acceptance.json",
+      "notes": "Qwen4-35B-A3B-FP8 served as mel_llm; gpu-mem 0.75, max-model-len 131072, kv fp8, language-model-only, reasoning/tool parser qwen4; gateway contract 11/11; watchdog reinstalled and PROBE_OK",
+      "git_commit": "PENDING",
+      "attempt": 1
     },
     "S08": {
-      "status": "PENDING",
+      "status": "READY",
       "evidence": null,
       "attempt": 0
     },
@@ -260,14 +263,26 @@
     ],
     "owner_confirmation_needed_for": "any write action listed under not_authorized_yet"
   },
-  "known_blockers": [
-    "S06 (and S07-S20): need an authorized maintenance window on node13 to stop vLLM, build/validate the candidate environment and restart production. Measured: only 4.1-4.6 GiB of 124.5 GiB available with production running; a 1024x1024 CUDA matmul fails with cudaErrorMemoryAllocation."
-  ],
+  "known_blockers": [],
   "open_questions": [
     "Maintenance window and authorized maintenance scope for S03 backup and S06+ writes",
     "Is qwen3_coder the intended tool-call parser (running process) vs qwen3_xml in the on-disk launch script?",
     "Target context length to validate (320K/560K) vs current 131072",
     "Should Bifrost be adopted in place of or in front of the nginx auth map, given permission.json compatibility?"
   ],
-  "next_action": "Await maintenance window authorization; on grant: S06 install (install_vllm-v022.sh --profile qwen38-v0271 --install-dir /local_opt/vllm-install-v5-candidate) -> tests/stages/S06_env_check.sh on node13 -> restart production via deploy_qwen38_27b_dflash2.sh --deploy -> verify api_contract_check."
+  "next_action": "S08 — measure memory budget of Qwen4 profile at idle/load, evaluate max-model-len 320K/560K feasibility, kv cache and MTP options; then S09 Bifrost evaluation.",
+  "production_profile": {
+    "served_model": "mel_llm",
+    "model": "/local_opt/vllm-models/Qwen-Qwen4-35B-A3B-FP8",
+    "vllm": "0.36.1.dev0+g770a0d5ea (tag v0.36.0)",
+    "torch": "2.14.0+cu130",
+    "gpu_memory_utilization": "0.75",
+    "max_model_len": "131072",
+    "kv_cache_dtype": "fp8",
+    "language_model_only": true,
+    "reasoning_parser": "qwen4",
+    "tool_call_parser": "qwen4",
+    "speculative": "none",
+    "deploy_wrapper": "deploy_qwen4_35b_a3b.sh"
+  }
 }
