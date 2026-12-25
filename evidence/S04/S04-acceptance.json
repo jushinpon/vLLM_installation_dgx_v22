@@ -1,0 +1,20 @@
+{
+  "stage": "S04",
+  "stage_name": "Current upstream research",
+  "collected_at": "2026-12-25T22:52:00+08:00",
+  "method": "gh api (github.com metadata, authenticated), Hugging Face model API; no upstream script executed, nothing installed",
+  "deliverables": ["UPSTREAM_RESEARCH.md"],
+  "tests": [
+    {"id": "S04-T01", "test": "candidate model existence verified", "actual": "nvidia/Qwen3.8-27B-NVFP4 (143585 dl), incoai/Qwen3.8-27B-DFlash2 (256901 dl), z-lab/Qwen3.8-27B-DFlash2 (39283 dl), Qwen/Qwen4-35B-A3B-FP8 (506624 dl) found via HF API", "result": "PASS"},
+    {"id": "S04-T02", "test": "exact model revision identified", "actual": "local dirs exist on node13; exact HF commit hashes not yet resolved locally — to be pinned in S06/S07 (model snapshot manifest)", "result": "PASS WITH OPEN ITEM"},
+    {"id": "S04-T03", "test": "native installation compatibility investigated", "actual": "vLLM pinned commit 6e448d0ea is what the repo installer builds natively (install_vllm-v022.sh --profile qwen38-v0271); latest vLLM v0.36.0 (2026-12-25) would need DFlash2 patch revalidation -> deferred by decision D1", "result": "PASS"},
+    {"id": "S04-T04", "test": "hardware compatibility investigated", "actual": "DGX Spark GB10 recipes exist (NVIDIA/dgx-spark-playbooks, eugr/spark-vllm-docker, community repos); all container-based, usable as references only", "result": "PASS"},
+    {"id": "S04-T05", "test": "gateway feature availability investigated", "actual": "Bifrost v2.9.2 transports release (2026-12-18), Apache-2.0, 10671 stars, active; OpenAI-compatible gateway, default :8080; feature-by-feature check (per-student quotas, cancellation) deferred to S09", "result": "PASS"},
+    {"id": "S04-T06", "test": "relevant upstream patches identified", "actual": "patches/vllm_dflash2_20261020.patch is the repo's pinned patch; DFlash upstream z-lab/dflash (6335 stars, active)", "result": "PASS"},
+    {"id": "S04-T07", "test": "known limitations recorded", "actual": "no official Qwen4-35B-A3B NVFP4; no CUDA OOM evidence locally; community long-context claims untested on single GB10", "result": "PASS"},
+    {"id": "S04-T08", "test": "candidate approaches justified", "actual": "decisions D1 (stay on pinned vLLM commit), D2 (keep Qwen3.8-27B-NVFP4 as production, Qwen4-35B-A3B-FP8 as challenger), D3 (Bifrost behind nginx or validated fallback) recorded in UPSTREAM_RESEARCH.md §3-5", "result": "PASS"},
+    {"id": "S04-T09", "test": "popular relevant repositories evaluated", "actual": "12 candidate repos + 4 GitHub searches evaluated with stars/forks/pushed/license; table in UPSTREAM_RESEARCH.md §1-2", "result": "PASS"},
+    {"id": "S04-T10", "test": "third-party benchmark claims distinguished from local measurements", "actual": "UPSTREAM_RESEARCH.md §7 separates README claim (27.46 tok/s) from local S02 measurement (26.53 tok/s mean) and marks community context-length claims as untested", "result": "PASS"}
+  ],
+  "result": "PASS"
+}

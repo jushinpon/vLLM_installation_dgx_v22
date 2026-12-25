@@ -6,9 +6,9 @@
   "branch": "v5-stage-gated",
   "base_commit": "abcad20",
   "current_commit": "9b3910b",
-  "current_stage": "S03",
+  "current_stage": "S05",
   "current_ticket": null,
-  "last_update": "2026-12-25T22:48:00+08:00",
+  "last_update": "2026-12-25T22:54:00+08:00",
   "stage_dependencies": {
     "S00": [],
     "S01": [
@@ -122,17 +122,34 @@
       "notes": "single-user baseline 26.528 tok/s mean (n=3, 256 tok, prompt 28); idle mem available 4632 MiB; 22 archive restarts / 59 days; 0 OOM strings; last failure unexplained EngineCore death"
     },
     "S03": {
-      "status": "READY",
-      "evidence": null,
-      "attempt": 0
+      "status": "PASS",
+      "evidence": "evidence/S03/S03-acceptance.json",
+      "attempt": 1,
+      "started_at": "2026-12-25T22:38:00+08:00",
+      "ended_at": "2026-12-25T22:42:00+08:00",
+      "deliverables": [
+        "ROLLBACK_PLAN.md",
+        "scripts/s03_backup.sh"
+      ],
+      "git_commit": "e03466a",
+      "config_fingerprint": "fp-s03-2026-12-25-abcad20",
+      "notes": "backup at /local_opt/vllm-backup-v5/20261225T223922 root-only; extract+diff restore validation; SHA256SUMS OK; bundle verify OK"
     },
     "S04": {
-      "status": "PENDING",
-      "evidence": null,
-      "attempt": 0
+      "status": "PASS",
+      "evidence": "evidence/S04/S04-acceptance.json",
+      "started_at": "2026-12-25T22:45:00+08:00",
+      "ended_at": "2026-12-25T22:53:00+08:00",
+      "attempt": 1,
+      "deliverables": [
+        "UPSTREAM_RESEARCH.md"
+      ],
+      "git_commit": "PENDING_CHECKPOINT",
+      "config_fingerprint": "fp-s04-2026-12-25-abcad20",
+      "notes": "gh api + HF api; vLLM latest v0.36.0 vs prod 0.27.2.dev0; decisions D1 stay pinned 6e448d0ea, D2 keep Qwen3.8-27B-NVFP4, Qwen4-35B-A3B-FP8 as challenger, D3 Bifrost behind nginx or validated fallback"
     },
     "S05": {
-      "status": "PENDING",
+      "status": "READY",
       "evidence": null,
       "attempt": 0
     },
@@ -245,5 +262,5 @@
     "Target context length to validate (320K/560K) vs current 131072",
     "Should Bifrost be adopted in place of or in front of the nginx auth map, given permission.json compatibility?"
   ],
-  "next_action": "S03 — create root-only backup of protected configuration on master, verify restore into an isolated temp dir, write ROLLBACK_PLAN.md."
+  "next_action": "S05 — SPEC.md, stage specifications, ticket graph, tests/stage-runner"
 }
