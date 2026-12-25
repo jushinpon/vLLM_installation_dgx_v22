@@ -1,0 +1,28 @@
+{
+  "stage": "S03",
+  "stage_name": "Backup and rollback validation",
+  "collected_at": "2026-12-25T22:39:22+08:00",
+  "git_commit_at_start": "d24cbfb",
+  "deliverables": ["ROLLBACK_PLAN.md", "scripts/s03_backup.sh", "evidence/S03/S03-acceptance.json"],
+  "backup_location_on_master": "/local_opt/vllm-backup-v5/20261225T223922 (root-only, 0700)",
+  "tests": [
+    {"id": "S03-T01", "test": "nginx configuration recoverable", "actual": "master_config.tgz contains /etc/nginx/conf.d/vllm-gateway.conf + nginx.conf; extract+diff identical (5431 B); nginx_full_dump.txt (14046 B)", "result": "PASS"},
+    {"id": "S03-T02", "test": "credentials recoverable", "actual": "students_tokens.json backed up; extract parses to 20 students (tokens masked in repo evidence)", "result": "PASS"},
+    {"id": "S03-T03", "test": "permissions recoverable", "actual": "per-student permission fields are inside students_tokens.json (enabled/allowed_ips/rpm_limit/max_concurrent); restored file byte-identical", "result": "PASS"},
+    {"id": "S03-T04", "test": "model configuration recoverable", "actual": "node13 manifest lists model dirs (nvidia-Qwen3.8-27B-NVFP4, incoai-Qwen3.8-27B-DFlash2, others) and launch scripts; node13_service.tgz 6.8 MB contains the service bin/hosts trees", "result": "PASS"},
+    {"id": "S03-T05", "test": "software environment recoverable", "actual": "vllm/torch/transformers/python versions recorded; venv itself NOT copied (reproducible from install_vllm-v022.sh --profile qwen38-v0271) — limitation documented", "result": "PASS WITH DOCUMENTED LIMITATION"},
+    {"id": "S03-T06", "test": "watchdog configuration recoverable", "actual": "watchdog script backed up and diff-identical; crontab saved to master_crontab.txt", "result": "PASS"},
+    {"id": "S03-T07", "test": "cron configuration recoverable", "actual": "master_crontab.txt 1495 B", "result": "PASS"},
+    {"id": "S03-T08", "test": "service definitions recoverable", "actual": "no vLLM systemd unit exists on node13; master systemd unit listing saved; nginx is distro unit", "result": "PASS"},
+    {"id": "S03-T09", "test": "backup integrity verified", "actual": "SHA256SUMS lists 9 files; sha256sum -c CHECKSUM_OK; git bundle verify OK", "result": "PASS"},
+    {"id": "S03-T10", "test": "restore procedure validated safely", "actual": "config archive extracted to mktemp dir, diff -q identical for nginx conf, gateway_config, students_tokens, watchdog; JSON parsed; bundle verified", "result": "PASS"},
+    {"id": "S03-T11", "test": "recovery requires no student-side changes", "actual": "rollback restores server-side files only; same keys/endpoints/alias", "result": "PASS"},
+    {"id": "S03-T12", "test": "backup contains no secrets in git", "actual": "backup dir is outside the repo and root-only (0700); git diff has no token values", "result": "PASS"}
+  ],
+  "limitations": [
+    "backup is on the same host (/local_opt on master /, 39 GiB free) — not an off-host copy",
+    "model weights and the vLLM venv are not copied",
+    "full restore not exercised (maintenance window required)"
+  ],
+  "result": "PASS"
+}
