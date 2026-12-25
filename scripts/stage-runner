@@ -1,0 +1,199 @@
+#!/usr/bin/env bash
+# scripts/stage-runner — executable stage verifier for the V5.0 plan.
+#
+# Usage (run from the repository root, on any host with bash+python3):
+#   scripts/stage-runner status
+#   scripts/stage-runner run S06            # prereq check + run mandatory tests
+#   scripts/stage-runner verify S06         # re-run mandatory tests for S06
+#   scripts/stage-runner run-next           # run the first READY stage
+#   scripts/stage-runner resume             # reconcile interrupted RUNNING/TESTING state
+#   scripts/stage-runner invalidate S08 [reason]
+#   scripts/stage-runner fingerprint        # record runtime configuration fingerprint
+#
+# The runner enforces stage order and mandatory-test presence. It never edits
+# source code and performs no AI debugging; a failing test is recorded as FAIL
+# with its output so an agent can investigate.
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+PYW() { if command -v cygpath >/dev/null 2>&1; then cygpath -m "$1"; else printf '%s' "$1"; fi; }
+STATE="${STAGE_STATE:-$ROOT/TASK_STATE.json}"
+MANIFEST="${STAGE_MANIFEST:-$ROOT/stage_manifest.json}"
+EVID="${STAGE_EVIDENCE:-$ROOT/evidence}"
+LOCK="$ROOT/.stage-runner.lock"
+PY="python3"
+
+lock() {
+  if command -v flock >/dev/null 2>&1; then
+    exec 9>"$LOCK"; if ! flock -n 9; then echo "stage-runner busy (lock held)" >&2; exit 3; fi
+  else
+    if ! mkdir "$LOCK.d" 2>/dev/null; then echo "stage-runner busy (lock dir $LOCK.d exists)" >&2; exit 3; fi
+    trap 'rmdir "$LOCK.d" 2>/dev/null || true' EXIT
+  fi
+}
+[ "${STAGE_RUNNER_NO_LOCK:-0}" = 1 ] || lock
+
+usage() { sed -n '2,15p' "$0" | sed 's/^# \{0,1\}//'; }
+
+state_get() { $PY - "$(PYW "$STATE")" "$@" <<'PY'
+import json,sys
+p=sys.argv[1]; d=json.load(open(p))
+for k in sys.argv[2:]:
+    if isinstance(d,dict) and k in d: d=d[k]
+    else: print(""); sys.exit(0)
+print(d if not isinstance(d,(dict,list)) else json.dumps(d))
+PY
+}
+
+manifest_get() { $PY - "$(PYW "$MANIFEST")" "$1" "$2" <<'PY'
+import json,sys
+m=json.load(open(sys.argv[1]))
+s=m["stages"].get(sys.argv[2],{})
+v=s.get(sys.argv[3],"")
+print(" ".join(v) if isinstance(v,list) else v)
+PY
+}
+
+status() {
+  $PY - "$(PYW "$STATE")" "$(PYW "$MANIFEST")" <<'PY'
+import json,sys
+st=json.load(open(sys.argv[1])); m=json.load(open(sys.argv[2]))
+print(f"{'stage':5} {'state':12} {'deps':12} {'commit':9} {'evidence'}")
+for sid in sorted(m["stages"]):
+    s=st["stages"].get(sid,{})
+    deps=",".join(m["stages"][sid].get("deps",[]))
+    print(f"{sid:5} {s.get('status','MISSING'):12} {deps:12} {str(s.get('git_commit') or '-')[:8]:9} {s.get('evidence') or '-'}")
+PY
+}
+
+prereq_ok() { # sid -> 0 if all deps PASS
+  local sid="$1" dep st
+  for dep in $(manifest_get "$sid" deps); do
+    st=$(state_get stages "$dep" status)
+    if [ "$st" != "PASS" ]; then echo "prerequisite $dep is $st (need PASS)"; return 1; fi
+  done
+  return 0
+}
+
+set_state() { # sid status [evidence] [note]
+  $PY - "$(PYW "$STATE")" "$1" "$2" "${3:-}" "${4:-}" <<'PY'
+import json,sys,os,tempfile,time
+p,sid,status,evid,note=sys.argv[1:6]
+d=json.load(open(p))
+s=d.setdefault("stages",{}).setdefault(sid,{})
+s["status"]=status
+if evid: s["evidence"]=evid
+if note: s["notes"]=note
+if status in ("RUNNING","TESTING","PASS","FAIL","INVALIDATED"):
+    s["attempt"]=int(s.get("attempt") or 0)+ (1 if status=="RUNNING" else 0)
+s["updated_at"]=time.strftime("%Y-%m-%dT%H:%M:%S%z")
+fd,tmp=tempfile.mkstemp(dir=os.path.dirname(os.path.abspath(p))); os.close(fd)
+with open(tmp,"w",encoding="utf-8") as f: json.dump(d,f,ensure_ascii=False,indent=2); f.write("\n")
+os.replace(tmp,p)
+PY
+}
+
+run_stage() { # sid [--no-state]
+  local sid="$1" s=""
+  prereq_ok "$sid" || { echo "REFUSED: $sid prerequisites not satisfied"; return 4; }
+  local tests; tests=$(manifest_get "$sid" tests)
+  if [ -z "$tests" ] || [ "$tests" = "none" ]; then
+    echo "REFUSED: $sid has no mandatory tests defined in stage_manifest.json"; return 5
+  fi
+  local dir="$EVID/$sid"; mkdir -p "$dir"
+  local ts; ts=$(date +%Y%m%dT%H%M%S)
+  local commit; commit=$(git -C "$ROOT" rev-parse --short HEAD 2>/dev/null || echo none)
+  local fp; fp=$(cat "$EVID/fingerprint.txt" 2>/dev/null || echo none)
+  set_state "$sid" RUNNING "" "tests started by stage-runner"
+  local failed=0 n=0
+  : > "$dir/.runner-$ts.jsonl"
+  for t in $tests; do
+    n=$((n+1))
+    local script; case "$t" in /*) script="$t";; *) script="$ROOT/$t";; esac
+    if [ ! -f "$script" ]; then echo "FAIL $sid test missing: $t"; failed=$((failed+1));
+      printf '{"test":"%s","result":"FAIL","reason":"script missing"}\n' "$t" >> "$dir/.runner-$ts.jsonl"; continue; fi
+    local out="$dir/.out-$ts-$(basename "$t").txt"
+    local rc=0
+    bash -u "$script" >"$out" 2>&1 || rc=$?
+    if [ $rc -eq 0 ]; then r=PASS; else r=FAIL; failed=$((failed+1)); fi
+    $PY - "$(PYW "$dir/.runner-$ts.jsonl")" "$t" "$r" "$rc" "$(PYW "$out")" <<'PY'
+import json,sys
+p,t,r,rc,out=sys.argv[1:6]
+open(p,"a").write(json.dumps({"test":t,"result":r,"exit_code":int(rc),"output":out})+"\n")
+PY
+    echo "$r $sid $t (exit $rc)"
+  done
+  local final=PASS; [ $failed -gt 0 ] && final=FAIL
+  mv "$dir/.runner-$ts.jsonl" "$dir/run-$ts.jsonl"
+  $PY - "$(PYW "$dir/evidence-$ts.json")" "$sid" "$commit" "$fp" "$final" "$(PYW "$dir/run-$ts.jsonl")" "$ts" <<'PY'
+import json,sys,time
+p,sid,commit,fp,res,runf,ts=sys.argv[1:8]
+tests=[json.loads(l) for l in open(runf) if l.strip()]
+json.dump({"stage":sid,"started":ts,"git_commit":commit,"config_fingerprint":fp,
+           "result":res,"tests":tests}, open(p,"w"), indent=2)
+PY
+  set_state "$sid" "$final" "evidence/$sid/evidence-$ts.json" "stage-runner: $n tests, $failed failed"
+  echo "$sid -> $final (evidence/$sid/evidence-$ts.json)"
+  [ "$final" = PASS ]
+}
+
+invalidate() { # sid [reason]
+  local sid="$1" reason="${2:-invalidated}"
+  $PY - "$(PYW "$STATE")" "$(PYW "$MANIFEST")" "$sid" "$reason" <<'PY'
+import json,sys,time
+st=json.load(open(sys.argv[1])); m=json.load(open(sys.argv[2])); sid=sys.argv[3]; reason=sys.argv[4]
+deps={k:set(v.get("deps",[])) for k,v in m["stages"].items()}
+affected=set()
+frontier=[sid]
+while frontier:
+    s=frontier.pop()
+    if s in affected: continue
+    affected.add(s)
+    for t,d in deps.items():
+        if s in d: frontier.append(t)
+for a in sorted(affected):
+    if a in st["stages"] and st["stages"][a].get("status") in ("PASS","FAIL","BLOCKED","READY","RUNNING","TESTING"):
+        st["stages"][a]["status"]="INVALIDATED"; st["stages"][a]["notes"]=reason; st["stages"][a]["updated_at"]=time.strftime("%Y-%m-%dT%H:%M:%S%z")
+json.dump(st,open(sys.argv[1],"w"),indent=2)
+print("invalidated:", " ".join(sorted(affected)))
+PY
+}
+
+fingerprint() {
+  local tmp; tmp=$(mktemp)
+  { git -C "$ROOT" rev-parse HEAD 2>/dev/null || true; date -u +%Y-%m-%dT%H:%M:%SZ; } > "$tmp"
+  if command -v ssh >/dev/null 2>&1; then
+    ssh -o ConnectTimeout=8 -o BatchMode=yes cluster195-root \
+      'sha256sum /etc/nginx/conf.d/vllm-gateway.conf /local_opt/lab-vllm-gateway/config/gateway_config.json /local_opt/lab-vllm-gateway/config/students_tokens.json 2>/dev/null; ssh -o ConnectTimeout=8 -o BatchMode=yes node13 "ps -eo args | grep -E \"vllm.entrypoints\" | grep -v grep | head -1"' \
+      >> "$tmp" 2>/dev/null || echo "remote-unreachable" >> "$tmp"
+  fi
+  mkdir -p "$EVID"; sha256sum "$tmp" | awk '{print $1}' > "$EVID/fingerprint.txt"; rm -f "$tmp"
+  echo "fingerprint $(cat "$EVID/fingerprint.txt")"
+}
+
+case "${1:-}" in
+  status) status ;;
+  run|verify) [ $# -ge 2 ] || { usage; exit 2; }; run_stage "$2" ;;
+  run-next)
+    nxt=$($PY - "$(PYW "$STATE")" "$(PYW "$MANIFEST")" <<'PY'
+import json,sys
+st=json.load(open(sys.argv[1])); m=json.load(open(sys.argv[2]))
+for sid in sorted(m["stages"]):
+    if st["stages"].get(sid,{}).get("status")=="READY": print(sid); break
+PY
+)
+    [ -n "$nxt" ] || { echo "no READY stage"; exit 0; }
+    run_stage "$nxt" ;;
+  resume)
+    $PY - "$(PYW "$STATE")" <<'PY'
+import json,sys
+st=json.load(open(sys.argv[1]))
+for sid,s in sorted(st["stages"].items()):
+    if s.get("status") in ("RUNNING","TESTING"):
+        print(f"{sid} was {s['status']} (attempt {s.get('attempt')}); re-run: scripts/stage-runner run {sid}")
+PY
+    ;;
+  invalidate) [ $# -ge 2 ] || { usage; exit 2; }; invalidate "$2" "${3:-invalidated by operator}" ;;
+  fingerprint) fingerprint ;;
+  *) usage; exit 2 ;;
+esac

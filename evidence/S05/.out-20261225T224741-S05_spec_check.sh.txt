@@ -1,0 +1,2 @@
+S05 spec check OK 8504 bytes
+S05_SPEC_CHECK PASS

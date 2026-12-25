@@ -1,0 +1,28 @@
+{
+  "schema": "stage_manifest/v1",
+  "note": "Executable stage manifest for scripts/stage-runner. tests[] lists mandatory test scripts relative to repo root; an empty list makes the runner refuse the stage (missing mandatory tests).",
+  "stages": {
+    "S00": {"name": "Repository and runtime inventory", "deps": [], "mandatory": true, "tests": []},
+    "S01": {"name": "API contract and Nginx protection", "deps": ["S00"], "mandatory": true, "tests": ["tests/api_contract_check.sh"]},
+    "S02": {"name": "Existing performance and OOM baseline", "deps": ["S01"], "mandatory": true, "tests": [], "note": "verified in evidence/S02; load measurement needs an authorized window"},
+    "S03": {"name": "Backup and rollback validation", "deps": ["S02"], "mandatory": true, "tests": []},
+    "S04": {"name": "Current upstream research", "deps": ["S03"], "mandatory": true, "tests": []},
+    "S05": {"name": "Specification, tickets and TDD design", "deps": ["S04"], "mandatory": true, "tests": ["tests/stages/S05_spec_check.sh", "tests/stages/S05_runner_selftest.sh"]},
+    "S06": {"name": "Native vLLM installation", "deps": ["S05"], "mandatory": true, "tests": []},
+    "S07": {"name": "Candidate model deployment", "deps": ["S06"], "mandatory": true, "tests": []},
+    "S08": {"name": "Memory budget and vLLM optimization", "deps": ["S07"], "mandatory": true, "tests": []},
+    "S09": {"name": "Bifrost integration", "deps": ["S08"], "mandatory": true, "tests": []},
+    "S10": {"name": "Existing Nginx integration", "deps": ["S09"], "mandatory": true, "tests": []},
+    "S11": {"name": "Adaptive admission and OOM prevention", "deps": ["S10"], "mandatory": true, "tests": []},
+    "S12": {"name": "Watchdog and service supervision", "deps": ["S11"], "mandatory": true, "tests": []},
+    "S13": {"name": "Perl and Bash management integration", "deps": ["S12"], "mandatory": true, "tests": []},
+    "S14": {"name": "Comprehensive performance benchmarking", "deps": ["S13"], "mandatory": true, "tests": []},
+    "S15": {"name": "Ten-student stress testing", "deps": ["S14"], "mandatory": true, "tests": []},
+    "S16": {"name": "Long-duration soak testing", "deps": ["S15"], "mandatory": true, "tests": []},
+    "S17": {"name": "Full regression, security and recovery testing", "deps": ["S16"], "mandatory": true, "tests": []},
+    "S18": {"name": "Code review and corrective implementation", "deps": ["S17"], "mandatory": true, "tests": []},
+    "S19": {"name": "Controlled production cutover", "deps": ["S18"], "mandatory": true, "tests": []},
+    "S20": {"name": "Final production verification", "deps": ["S19"], "mandatory": true, "tests": []},
+    "S21": {"name": "Documentation, retrospective and Git release", "deps": ["S20"], "mandatory": true, "tests": []}
+  }
+}

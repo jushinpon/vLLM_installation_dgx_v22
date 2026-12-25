@@ -1,0 +1,7 @@
+ok out-of-order rejected
+ok missing mandatory tests rejected
+ok failed test recorded as FAIL
+ok passing test recorded as PASS
+ok dependency invalidation
+ok resume reporting
+S05_RUNNER_SELFTEST PASS

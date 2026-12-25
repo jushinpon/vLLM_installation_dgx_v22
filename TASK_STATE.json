@@ -6,9 +6,9 @@
   "branch": "v5-stage-gated",
   "base_commit": "abcad20",
   "current_commit": "9b3910b",
-  "current_stage": "S05",
+  "current_stage": "S06",
   "current_ticket": null,
-  "last_update": "2026-12-25T22:54:00+08:00",
+  "last_update": "2026-12-25T22:48:00+08:00",
   "stage_dependencies": {
     "S00": [],
     "S01": [
@@ -149,14 +149,17 @@
       "notes": "gh api + HF api; vLLM latest v0.36.0 vs prod 0.27.2.dev0; decisions D1 stay pinned 6e448d0ea, D2 keep Qwen3.8-27B-NVFP4, Qwen4-35B-A3B-FP8 as challenger, D3 Bifrost behind nginx or validated fallback"
     },
     "S05": {
-      "status": "READY",
-      "evidence": null,
-      "attempt": 0
+      "status": "PASS",
+      "evidence": "evidence/S05/evidence-20261225T224741.json",
+      "attempt": 1,
+      "notes": "stage-runner: 2 tests, 0 failed",
+      "updated_at": "2026-12-25T22:47:51+0800"
     },
     "S06": {
-      "status": "PENDING",
+      "status": "READY",
       "evidence": null,
-      "attempt": 0
+      "attempt": 0,
+      "notes": "first write to node13: isolated candidate vLLM env (install_vllm-v022.sh --profile qwen38-v0271, same pinned commit 6e448d0ea)"
     },
     "S07": {
       "status": "PENDING",
