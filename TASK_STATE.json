@@ -5,16 +5,75 @@
   "repository": "https://github.com/jushinpon/vLLM_installation_dgx_v22",
   "branch": "v5-stage-gated",
   "base_commit": "abcad20",
-  "current_commit": "PENDING_CHECKPOINT",
+  "current_commit": "9b3910b",
   "current_stage": "S01",
   "current_ticket": null,
-  "last_update": "2026-12-25T22:35:00+08:00",
+  "last_update": "2026-12-25T22:38:00+08:00",
   "stage_dependencies": {
-    "S00": [], "S01": ["S00"], "S02": ["S01"], "S03": ["S02"], "S04": ["S03"],
-    "S05": ["S04"], "S06": ["S05"], "S07": ["S06"], "S08": ["S07"], "S09": ["S08"],
-    "S10": ["S09"], "S11": ["S10"], "S12": ["S11"], "S13": ["S12"], "S14": ["S13"],
-    "S15": ["S14"], "S16": ["S15"], "S17": ["S16"], "S18": ["S17"], "S19": ["S18"],
-    "S20": ["S19"], "S21": ["S20"]
+    "S00": [],
+    "S01": [
+      "S00"
+    ],
+    "S02": [
+      "S01"
+    ],
+    "S03": [
+      "S02"
+    ],
+    "S04": [
+      "S03"
+    ],
+    "S05": [
+      "S04"
+    ],
+    "S06": [
+      "S05"
+    ],
+    "S07": [
+      "S06"
+    ],
+    "S08": [
+      "S07"
+    ],
+    "S09": [
+      "S08"
+    ],
+    "S10": [
+      "S09"
+    ],
+    "S11": [
+      "S10"
+    ],
+    "S12": [
+      "S11"
+    ],
+    "S13": [
+      "S12"
+    ],
+    "S14": [
+      "S13"
+    ],
+    "S15": [
+      "S14"
+    ],
+    "S16": [
+      "S15"
+    ],
+    "S17": [
+      "S16"
+    ],
+    "S18": [
+      "S17"
+    ],
+    "S19": [
+      "S18"
+    ],
+    "S20": [
+      "S19"
+    ],
+    "S21": [
+      "S20"
+    ]
   },
   "stages": {
     "S00": {
@@ -23,32 +82,122 @@
       "ended_at": "2026-12-25T22:35:00+08:00",
       "attempt": 1,
       "evidence": "evidence/S00/S00-acceptance.json",
-      "deliverables": ["INVENTORY.md", "AGENTS.md", "STAGE_GATED_TDD.md", "IDEA.md", "TASK_STATE.json"],
-      "git_commit": "PENDING_CHECKPOINT",
+      "deliverables": [
+        "INVENTORY.md",
+        "AGENTS.md",
+        "STAGE_GATED_TDD.md",
+        "IDEA.md",
+        "TASK_STATE.json"
+      ],
+      "git_commit": "9b3910b",
       "config_fingerprint": "fp-s00-2026-12-25-abcad20",
       "notes": "Read-only inventory of master (cluster195) and node13 (GB10). No production change."
     },
-    "S01": {"status": "READY", "evidence": null, "attempt": 0},
-    "S02": {"status": "PENDING", "evidence": null, "attempt": 0},
-    "S03": {"status": "PENDING", "evidence": null, "attempt": 0},
-    "S04": {"status": "PENDING", "evidence": null, "attempt": 0},
-    "S05": {"status": "PENDING", "evidence": null, "attempt": 0},
-    "S06": {"status": "PENDING", "evidence": null, "attempt": 0},
-    "S07": {"status": "PENDING", "evidence": null, "attempt": 0},
-    "S08": {"status": "PENDING", "evidence": null, "attempt": 0},
-    "S09": {"status": "PENDING", "evidence": null, "attempt": 0},
-    "S10": {"status": "PENDING", "evidence": null, "attempt": 0},
-    "S11": {"status": "PENDING", "evidence": null, "attempt": 0},
-    "S12": {"status": "PENDING", "evidence": null, "attempt": 0},
-    "S13": {"status": "PENDING", "evidence": null, "attempt": 0},
-    "S14": {"status": "PENDING", "evidence": null, "attempt": 0},
-    "S15": {"status": "PENDING", "evidence": null, "attempt": 0},
-    "S16": {"status": "PENDING", "evidence": null, "attempt": 0},
-    "S17": {"status": "PENDING", "evidence": null, "attempt": 0},
-    "S18": {"status": "PENDING", "evidence": null, "attempt": 0},
-    "S19": {"status": "PENDING", "evidence": null, "attempt": 0},
-    "S20": {"status": "PENDING", "evidence": null, "attempt": 0},
-    "S21": {"status": "PENDING", "evidence": null, "attempt": 0}
+    "S01": {
+      "status": "READY",
+      "evidence": null,
+      "attempt": 0
+    },
+    "S02": {
+      "status": "PENDING",
+      "evidence": null,
+      "attempt": 0
+    },
+    "S03": {
+      "status": "PENDING",
+      "evidence": null,
+      "attempt": 0
+    },
+    "S04": {
+      "status": "PENDING",
+      "evidence": null,
+      "attempt": 0
+    },
+    "S05": {
+      "status": "PENDING",
+      "evidence": null,
+      "attempt": 0
+    },
+    "S06": {
+      "status": "PENDING",
+      "evidence": null,
+      "attempt": 0
+    },
+    "S07": {
+      "status": "PENDING",
+      "evidence": null,
+      "attempt": 0
+    },
+    "S08": {
+      "status": "PENDING",
+      "evidence": null,
+      "attempt": 0
+    },
+    "S09": {
+      "status": "PENDING",
+      "evidence": null,
+      "attempt": 0
+    },
+    "S10": {
+      "status": "PENDING",
+      "evidence": null,
+      "attempt": 0
+    },
+    "S11": {
+      "status": "PENDING",
+      "evidence": null,
+      "attempt": 0
+    },
+    "S12": {
+      "status": "PENDING",
+      "evidence": null,
+      "attempt": 0
+    },
+    "S13": {
+      "status": "PENDING",
+      "evidence": null,
+      "attempt": 0
+    },
+    "S14": {
+      "status": "PENDING",
+      "evidence": null,
+      "attempt": 0
+    },
+    "S15": {
+      "status": "PENDING",
+      "evidence": null,
+      "attempt": 0
+    },
+    "S16": {
+      "status": "PENDING",
+      "evidence": null,
+      "attempt": 0
+    },
+    "S17": {
+      "status": "PENDING",
+      "evidence": null,
+      "attempt": 0
+    },
+    "S18": {
+      "status": "PENDING",
+      "evidence": null,
+      "attempt": 0
+    },
+    "S19": {
+      "status": "PENDING",
+      "evidence": null,
+      "attempt": 0
+    },
+    "S20": {
+      "status": "PENDING",
+      "evidence": null,
+      "attempt": 0
+    },
+    "S21": {
+      "status": "PENDING",
+      "evidence": null,
+      "attempt": 0
+    }
   },
   "authorized_scope": {
     "status": "partial — read-only, documentation, local/mirror git commits and push of the development branch only",
