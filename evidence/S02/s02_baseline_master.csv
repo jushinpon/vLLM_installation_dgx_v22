@@ -1,0 +1,4 @@
+timestamp,label,phase,index,model,http_status,ok,elapsed_sec,prompt_tokens,completion_tokens,total_tokens,tokens_per_sec,finish_reason,content_chars,reasoning_present,error
+"2026-12-25 22:34:06","master-gateway","run","1","mel_llm","200","1","9.97827100753784","28","256","284","25.6557473540868","length","1393","0",""
+"2026-12-25 22:34:15","master-gateway","run","2","mel_llm","200","1","9.71340203285217","28","256","284","26.355338648001","length","1431","0",""
+"2026-12-25 22:34:25","master-gateway","run","3","mel_llm","200","1","9.28432011604309","28","256","284","27.5733706723057","length","1427","0",""

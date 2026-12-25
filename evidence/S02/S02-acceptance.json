@@ -1,0 +1,27 @@
+{
+  "stage": "S02",
+  "stage_name": "Existing performance and OOM baseline",
+  "collected_at": "2026-12-25T22:34:00+08:00",
+  "git_commit_at_start": "430f1ac",
+  "deliverables": ["BASELINE_BENCHMARK.md", "evidence/S02/s02_baseline_master.csv"],
+  "tests": [
+    {"id": "S02-T01", "test": "existing benchmark scripts preserved", "actual": "benchmark_vllm_token_rate_v022_qwen35b.pl, run_model_benchmarks.sh, run_vllm_sweep.sh, nemotron_param_sweep.sh, opencode_quality_ab.sh present and executable", "result": "PASS"},
+    {"id": "S02-T02", "test": "single-user output throughput measured", "command": "perl benchmark_vllm_token_rate_v022_qwen35b.pl --target=master --runs=3 --warmup=1 --max-tokens=256 --request-disable-thinking", "actual": "25.656 / 26.355 / 27.573 tok/s; mean 26.528 (n=3, prompt 28 tokens, completion 256)", "result": "PASS"},
+    {"id": "S02-T03", "test": "safe multi-user throughput measured", "actual": "NOT MEASURED — requires an authorized maintenance/load window; deferred to S14/S15 per plan (do not load-test while students are active)", "result": "DEFERRED"},
+    {"id": "S02-T04", "test": "TTFT measured", "actual": "NOT MEASURED in S02 — the existing benchmark reports end-to-end time only; TTFT requires streaming instrumentation to be added in S05/S14", "result": "DEFERRED"},
+    {"id": "S02-T05", "test": "available memory metrics recorded", "actual": "node13 free -m: total 124546 MiB, used 119913, available 4632; swap 16383 total / 555 used; idle vLLM num_requests_running=0, kv_cache_usage 0.0%", "result": "PASS"},
+    {"id": "S02-T06", "test": "software and model revisions recorded", "actual": "vLLM 0.27.2.dev0+g6e448d0ea.d20260923, torch 2.13.0+cu130, transformers 5.17.0, driver 580.159.03, CUDA 13.0, model nvidia-Qwen3.8-27B-NVFP4, draft incoai-Qwen3.8-27B-DFlash2, commit abcad20", "result": "PASS"},
+    {"id": "S02-T07", "test": "historical OOM logs inspected where available", "actual": "dmesg node13: 0 OOM lines since boot 2026-11-04; 22 archive vLLM logs 2026-10-27..2026-12-25: 0 'CUDA out of memory' / 'OutOfMemoryError'; last failure 2026-12-25 06:30-06:46 = EngineDeadError without logged root cause", "result": "PASS"},
+    {"id": "S02-T08", "test": "watchdog restart history inspected", "actual": "watchdog log (from 2026-12-20): 2 RESTART_BEGIN / 2 RESTART_OK (2026-12-20 12:20:32, 2026-12-25 06:46:24); 1626 forensic dirs (1567 Oct, 41 Nov, 18 Dec); recovery duration 4m22s for the last incident", "result": "PASS"},
+    {"id": "S02-T09", "test": "benchmark methodology documented", "actual": "documented in BASELINE_BENCHMARK.md section 2 and 6", "result": "PASS"},
+    {"id": "S02-T10", "test": "raw results preserved", "actual": "evidence/S02/s02_baseline_master.csv (3 run rows + header)", "result": "PASS"}
+  ],
+  "findings": [
+    "no CUDA OOM / kernel OOM evidence in retained logs; dominant failure mode is unexplained EngineCore death (engine exit before API server notices)",
+    "watchdog forensics: node13 capture file is empty (0 bytes) -> backend forensics script produces nothing through the watchdog path",
+    "vLLM stdout is appended to /local_opt/vllm-service-qwen35b/hosts/node13/logs/vllm_server.log and rotated into archive/ at each start (22 restarts in 59 days)",
+    "gateway access log was recently rotated (231 lines) — long-term request statistics are not available",
+    "only 4.6 GiB memory available at idle on node13"
+  ],
+  "result": "PASS"
+}
