@@ -1,0 +1,39 @@
+{
+  "stage": "S06",
+  "stage_name": "Native vLLM environment installation",
+  "attempt_at": "2026-12-25T22:55:00+08:00",
+  "git_commit_at_start": "5329a4b",
+  "status": "BLOCKED",
+  "what_was_checked_read_only_on_node13": {
+    "python": "3.12.3 (/local_opt/vllm-install-qwen38-v0271/.vllm/bin/python)",
+    "torch": "2.13.0+cu130, cuda available True, device NVIDIA GB10 cc (12,1), total_memory 121 GiB",
+    "gpu_operation": "torch.randn(1024,1024,device='cuda'); a@a FAILED: torch.AcceleratorError: CUDA error: out of memory (cudaErrorMemoryAllocation)",
+    "vllm": "0.27.2.dev0+g6e448d0ea.d20260923 import OK",
+    "compiled_components": "*.abi3.so present in vllm package dir (_C_stable_libtorch, cumem_allocator, _flashkda_C, fs_io_C, _moe_C_stable_libtorch, _qutlass_C, spinloop, third_party/deep_gemm) — vllm._C spec is absent by design in this build naming",
+    "pip_packages": "202 packages; torch==2.13.0+cu130, transformers==5.17.0, flashinfer-python==0.6.16.post3",
+    "memory_at_check": "free -m: total 124546, used 120402, available 4144 MiB; swap 16G (555M used)",
+    "disk": "466 GiB free on /local_opt"
+  },
+  "blocker": {
+    "kind": "external — maintenance window required",
+    "detail": "Production vLLM occupies the GB10 unified memory (gpu-memory-utilization 0.85 -> 119.9 GiB used, 4.1-4.6 GiB available). Any CUDA operation outside vLLM fails with CUDA OOM (measured: 1024x1024 matmul). A fresh candidate environment install (pip/uv install of torch + vLLM build with BUILD_PARALLEL_LEVEL=4 and nvcc) would need several GiB and would risk triggering the kernel OOM killer against the live inference service. The installer also requires the production service to be stopped for GPU validation.",
+    "minimum_human_action": "Authorize a maintenance window (suggested: >= 90 min, students notified) in which vLLM on node13 may be stopped, the candidate environment built/validated (install_vllm-v022.sh --profile qwen38-v0271 --install-dir /local_opt/vllm-install-v5-candidate), and production restarted via deploy_qwen38_27b_dflash2.sh --deploy.",
+    "safe_alternatives": [
+      "Verify the existing environment only (done read-only; python/torch/vllm import OK, GPU op blocked by memory)",
+      "Re-run the installer at a low-memory-safe parallelism only after stopping vLLM",
+      "Defer S06+ until the window; S07-S20 all depend on S06"
+    ]
+  },
+  "tests": [
+    {"id": "S06-T01", "test": "Python environment works", "actual": "python 3.12.3 runs; venv present", "result": "PASS"},
+    {"id": "S06-T02", "test": "PyTorch imports successfully", "actual": "torch 2.13.0+cu130 imports, torch.version.cuda 13.0", "result": "PASS"},
+    {"id": "S06-T03", "test": "GPU detection succeeds", "actual": "torch.cuda.is_available() True; device NVIDIA GB10 cc 12.1; 121 GiB", "result": "PASS"},
+    {"id": "S06-T04", "test": "Required GPU operations execute", "actual": "FAIL: CUDA error: out of memory (cudaErrorMemoryAllocation) while production vLLM holds 119.9/124.5 GiB", "result": "FAIL"},
+    {"id": "S06-T05", "test": "vLLM imports successfully", "actual": "vllm 0.27.2.dev0+g6e448d0ea.d20260923 import OK", "result": "PASS"},
+    {"id": "S06-T06", "test": "Required compiled components load", "actual": "compiled .abi3.so present; not load-tested (would need GPU/context); deferred to window", "result": "DEFERRED"},
+    {"id": "S06-T07", "test": "Installation commands are reproducible", "actual": "install_vllm-v022.sh --profile qwen38-v0271 documented and present; fresh-env rebuild not executed (blocked by memory)", "result": "DEFERRED"},
+    {"id": "S06-T08", "test": "Repeated execution is safe", "actual": "not tested; installer has --force-clean, no dry-run flag observed", "result": "DEFERRED"},
+    {"id": "S06-T09", "test": "Existing production environment remains recoverable", "actual": "backup verified in S03 (ROLLBACK_PLAN.md); production env untouched this attempt", "result": "PASS"}
+  ],
+  "result": "BLOCKED"
+}

@@ -8,7 +8,7 @@
   "current_commit": "9b3910b",
   "current_stage": "S06",
   "current_ticket": null,
-  "last_update": "2026-12-25T22:48:00+08:00",
+  "last_update": "2026-12-25T22:58:00+08:00",
   "stage_dependencies": {
     "S00": [],
     "S01": [
@@ -156,10 +156,12 @@
       "updated_at": "2026-12-25T22:47:51+0800"
     },
     "S06": {
-      "status": "READY",
-      "evidence": null,
-      "attempt": 0,
-      "notes": "first write to node13: isolated candidate vLLM env (install_vllm-v022.sh --profile qwen38-v0271, same pinned commit 6e448d0ea)"
+      "status": "BLOCKED",
+      "evidence": "evidence/S06/S06-attempt1.json",
+      "attempt": 1,
+      "notes": "GPU op inside the existing candidate env fails with CUDA OOM because production vLLM holds 119.9/124.5 GiB (available 4.1-4.6 GiB). Fresh candidate env build + GPU validation need a maintenance window with vLLM stopped.",
+      "blocked_kind": "external",
+      "blocked_reason": "maintenance window for node13 (stop vLLM ~90 min)"
     },
     "S07": {
       "status": "PENDING",
@@ -258,12 +260,14 @@
     ],
     "owner_confirmation_needed_for": "any write action listed under not_authorized_yet"
   },
-  "known_blockers": [],
+  "known_blockers": [
+    "S06 (and S07-S20): need an authorized maintenance window on node13 to stop vLLM, build/validate the candidate environment and restart production. Measured: only 4.1-4.6 GiB of 124.5 GiB available with production running; a 1024x1024 CUDA matmul fails with cudaErrorMemoryAllocation."
+  ],
   "open_questions": [
     "Maintenance window and authorized maintenance scope for S03 backup and S06+ writes",
     "Is qwen3_coder the intended tool-call parser (running process) vs qwen3_xml in the on-disk launch script?",
     "Target context length to validate (320K/560K) vs current 131072",
     "Should Bifrost be adopted in place of or in front of the nginx auth map, given permission.json compatibility?"
   ],
-  "next_action": "S05 — SPEC.md, stage specifications, ticket graph, tests/stage-runner"
+  "next_action": "Await maintenance window authorization; on grant: S06 install (install_vllm-v022.sh --profile qwen38-v0271 --install-dir /local_opt/vllm-install-v5-candidate) -> tests/stages/S06_env_check.sh on node13 -> restart production via deploy_qwen38_27b_dflash2.sh --deploy -> verify api_contract_check."
 }
