@@ -1,0 +1,90 @@
+{
+  "manifest_version": 1,
+  "collected_at": "2026-12-26T23:42:00+08:00",
+  "stage": "S0",
+  "status": "PARTIAL — static metadata collected read-only during the running soak; weight checksum to be computed after soak ends (avoid 58 GB disk read while soak runs)",
+  "repo": {
+    "github": "https://github.com/jushinpon/vLLM_installation_dgx_v22",
+    "branch": "v5-stage-gated",
+    "mirror_head_at_entry": "de66625",
+    "master_workdir_git_head": "abcad2068889de077a7ac51df5df145db470a7da"
+  },
+  "host": {
+    "master": {"role": "gateway host (cluster195 / spark)", "os": "CentOS 8 (Python 3.6.8, nginx 1.14.1)", "nginx_port_production": 9000},
+    "node13": {"role": "inference backend", "gpu": "NVIDIA GB10", "driver": "580.159.03", "os": "Ubuntu 24.04.4 LTS", "arch": "aarch64", "python": "3.12.3"}
+  },
+  "versions": {
+    "vllm": "0.36.1.dev0+g770a0d5ea.d20261225",
+    "vllm_tag": "v0.36.0 (770a0d5eab)",
+    "torch": "2.14.0+cu130",
+    "cuda": "13.0",
+    "transformers": "5.27.1",
+    "triton": "3.8.0",
+    "flashinfer": "0.7.6.post1",
+    "python_node13": "3.12.3",
+    "python_master": "3.6.8",
+    "lar": "not used (native venv install at /local_opt/vllm-install-qwen38-v0271)",
+    "container_image_digest": "N/A — bare-metal venv install, no container runtime in use for production"
+  },
+  "model": {
+    "path_node13": "/local_opt/vllm-models/Qwen-Qwen4-35B-A3B-FP8",
+    "weights_dtype": "FP8 (native)",
+    "safetensors_files": 33,
+    "index_json_present": true,
+    "config_json": {"task": "image-text-to-text", "language_model_only": true},
+    "size_MiB": 58734,
+    "weight_sha256": "PENDING (post-soak: sha256sum over 33 safetensors + index)",
+    "revision": "local directory import 2026-12-25 23:01 (HF cache download)"
+  },
+  "launch_arguments": {
+    "script": "/local_opt/vllm-service-qwen35b/bin/launch_vllm_v022_qwen35b_node13.sh",
+    "model": "/local_opt/vllm-models/Qwen-Qwen4-35B-A3B-FP8",
+    "served_model_name": "mel_llm",
+    "host": "0.0.0.0",
+    "port": 8000,
+    "tensor_parallel_size": 1,
+    "dtype": "auto",
+    "gpu_memory_utilization": 0.75,
+    "max_model_len": 560000,
+    "max_num_batched_tokens": 16384,
+    "max_num_seqs": 10,
+    "kv_cache_dtype": "fp8",
+    "trust_remote_code": true,
+    "language_model_only": true,
+    "enable_prefix_caching": true,
+    "enable_chunked_prefill": true,
+    "moe_backend": "triton",
+    "reasoning_parser": "qwen4",
+    "enable_auto_tool_choice": true,
+    "tool_call_parser": "qwen4",
+    "speculative": "none (MTP / DFlash2 not enabled)"
+  },
+  "gateway": {
+    "student_url_path": "http://<master>:9000/v1",
+    "public_model_alias": "mel_llm",
+    "backend": "node13:8000",
+    "config": "/local_opt/lab-vllm-gateway/config/gateway_config.json",
+    "students_tokens_sha256": "PENDING-POST-SOAK (do not store tokens)",
+    "nginx_conf": "/etc/nginx/conf.d/vllm-gateway.conf",
+    "candidate_path": ":8008 nginx -> admission gate 127.0.0.1:8009 -> Bifrost 127.0.0.1:8081 -> node13:8000 (not production; S19 cutover deferred by ADR-0004)"
+  },
+  "systemd_and_supervision": {
+    "node13": ["vllm-mel.service enabled, Restart=no, KillMode=mixed, ExecStart=launch script"],
+    "master": ["bifrost.service", "admission-gate.service", "vllm-soak.service (soak in progress)"],
+    "watchdog": "/usr/local/sbin/vllm_qwen35b_watchdog.sh + /etc/cron.d/vllm_qwen35b_watchdog (every 2 min) — single restart authority"
+  },
+  "soak_source": {
+    "service": "vllm-soak.service",
+    "start": "2026-12-26T13:55:30+08:00",
+    "planned_hours": 24.1,
+    "status_at_collection": {"elapsed_h": 9.67, "cycles": 117, "fail_public": 0, "fail_candidate": 0, "complete_24h": false}
+  },
+  "api_compatibility_contract": "API_CONTRACT.md; last live check 2026-12-26 14:00 CST: :9000 11/11, :8008 11/11",
+  "pending_for_full_manifest": [
+    "weight sha256 (33 safetensors + index json)",
+    "students_tokens.json sha256 (hash only)",
+    "golden baseline backup dir + SHA256SUMS",
+    "post-soak baseline benchmark raw data",
+    "post-soak API contract / auth negative tests / tool & thinking probes"
+  ]
+}
