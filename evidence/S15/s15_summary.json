@@ -1,0 +1,152 @@
+{
+ "phase1": {
+  "students": 10,
+  "elapsed_s": 41.05444812774658,
+  "requests": 80,
+  "ok": 80,
+  "success_rate": 1.0,
+  "cancelled": 10,
+  "per_student_tok_s_min": 18.245851956191352,
+  "per_student_tok_s_mean": 18.25901161923795,
+  "completion_tokens": 7490,
+  "students_completed": 10,
+  "per_student": [
+   {
+    "student": "s15c1",
+    "elapsed": 40.94680047035217,
+    "requests": 8,
+    "ok": 8,
+    "cancelled": 1,
+    "completion_tokens": 749,
+    "tok_per_s": 18.292027494121765
+   },
+   {
+    "student": "s15c10",
+    "elapsed": 41.05042624473572,
+    "requests": 8,
+    "ok": 8,
+    "cancelled": 1,
+    "completion_tokens": 749,
+    "tok_per_s": 18.245851956191352
+   },
+   {
+    "student": "s15c2",
+    "elapsed": 41.047409534454346,
+    "requests": 8,
+    "ok": 8,
+    "cancelled": 1,
+    "completion_tokens": 749,
+    "tok_per_s": 18.247192904373293
+   },
+   {
+    "student": "s15c3",
+    "elapsed": 41.047834634780884,
+    "requests": 8,
+    "ok": 8,
+    "cancelled": 1,
+    "completion_tokens": 749,
+    "tok_per_s": 18.247003932464516
+   },
+   {
+    "student": "s15c4",
+    "elapsed": 41.04955077171326,
+    "requests": 8,
+    "ok": 8,
+    "cancelled": 1,
+    "completion_tokens": 749,
+    "tok_per_s": 18.246241089588896
+   },
+   {
+    "student": "s15c5",
+    "elapsed": 41.04609203338623,
+    "requests": 8,
+    "ok": 8,
+    "cancelled": 1,
+    "completion_tokens": 749,
+    "tok_per_s": 18.24777860437421
+   },
+   {
+    "student": "s15c6",
+    "elapsed": 41.04574728012085,
+    "requests": 8,
+    "ok": 8,
+    "cancelled": 1,
+    "completion_tokens": 749,
+    "tok_per_s": 18.24793187192753
+   },
+   {
+    "student": "s15c7",
+    "elapsed": 41.04414367675781,
+    "requests": 8,
+    "ok": 8,
+    "cancelled": 1,
+    "completion_tokens": 749,
+    "tok_per_s": 18.248644822480202
+   },
+   {
+    "student": "s15c8",
+    "elapsed": 40.98977589607239,
+    "requests": 8,
+    "ok": 8,
+    "cancelled": 1,
+    "completion_tokens": 749,
+    "tok_per_s": 18.272849353923124
+   },
+   {
+    "student": "s15c9",
+    "elapsed": 40.94105577468872,
+    "requests": 8,
+    "ok": 8,
+    "cancelled": 1,
+    "completion_tokens": 749,
+    "tok_per_s": 18.294594162934597
+   }
+  ]
+ },
+ "burst20": {
+  "phase": "burst20",
+  "requests": 20,
+  "elapsed": 2.5285274982452393,
+  "ok": 18,
+  "status_counts": {
+   "502": 2,
+   "200": 18
+  },
+  "ok_rate": 0.9,
+  "ttft_p50": 1.1620018482208252,
+  "ttft_p95": 1.7846490859985351,
+  "completion_tokens": 263,
+  "aggregate_tok_s": 104.0131065145695
+ },
+ "burst40": {
+  "phase": "burst40",
+  "requests": 40,
+  "elapsed": 4.185940265655518,
+  "ok": 38,
+  "status_counts": {
+   "502": 2,
+   "200": 38
+  },
+  "ok_rate": 0.95,
+  "ttft_p50": 0.9221382141113281,
+  "ttft_p95": 1.5012363195419312,
+  "completion_tokens": 722,
+  "aggregate_tok_s": 172.4821555443135
+ },
+ "recovery": {
+  "requests": 10,
+  "ok": 8,
+  "status_counts": {
+   "502": 2,
+   "200": 8
+  }
+ },
+ "gate": {
+  "max_queued_seen": 10,
+  "max_running_seen": 10,
+  "queue_waits_count": 0,
+  "queue_wait_max_s": 0,
+  "queue_wait_p95_s": 0,
+  "client_disconnects_logged": 0
+ }
+}

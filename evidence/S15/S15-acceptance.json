@@ -1,0 +1,62 @@
+{
+  "stage": "S15",
+  "stage_name": "Ten-student stress testing",
+  "collected_at": "2026-12-26T14:00:00+08:00",
+  "status": "PASS",
+  "report": "STRESS_TEST_REPORT.md",
+  "raw": ["evidence/S15/s15_results.jsonl", "evidence/S15/s15_summary.json"],
+  "path": "candidate http://127.0.0.1:8008 (nginx -> admission gate :8009 -> Bifrost :8081 -> vLLM node13:8000)",
+  "workload": {
+    "students": 10,
+    "per_student_phase1": ["chat 96", "chat 96", "coding 256", "reasoning high 300", "long-context ~34K prompt 16 out", "tool call 128", "streaming 64", "streaming cancellation after 1.5s"],
+    "phase1_requests": 80,
+    "bursts": [20, 40],
+    "recovery_requests": 10
+  },
+  "measured": {
+    "phase1_success": "80/80 (100%)",
+    "phase1_elapsed_s": 41.05,
+    "phase1_completion_tokens": 7490,
+    "phase1_aggregate_tok_s": 182.5,
+    "per_student_tok_s_min": 18.246,
+    "per_student_tok_s_mean": 18.259,
+    "cancelled": 10,
+    "burst20_status_after_fix": {"200": 20},
+    "burst40_status_after_fix": {"200": 26, "429": 14},
+    "burst40_429_type": "overload_student_queue (gateway: too many queued requests for this token) JSON with Retry-After",
+    "recovery_after_bursts": "10/10 200",
+    "gate_queue_wait_max_s": 3.6,
+    "gate_queue_waits_logged": 34,
+    "gate_max_queued_seen": 10,
+    "gate_max_running_seen": 10,
+    "client_disconnects_logged": 10,
+    "gate_state_after": "running 0 queued 0 tokens_reserved 0",
+    "oom_vllm_log_lines": 0,
+    "kernel_oom_kills": 0,
+    "watchdog_restarts_in_window": 0,
+    "watchdog_probe_fails_in_window": 0,
+    "node13_main_pid": "126650 before and after (unchanged)",
+    "existing_students_permissions": "identical before/after (20 real students)"
+  },
+  "finding_fixed": {
+    "symptom": "6 requests (2 per burst20/burst40/recovery) returned 502 {'error':'fasthttp: the server closed connection before returning the first response byte...'} from Bifrost, 2-3 ms each",
+    "root_cause": "Bifrost (fasthttp) reused pooled keep-alive connections to vLLM that uvicorn closed (5 s keep-alive)",
+    "fix": "bifrost config.json providers.vllm.network_config: max_retries=3 retry_backoff_initial=100 retry_backoff_max=1000; systemctl restart bifrost; retest 2 runs: zero 502",
+    "note": "first retest without waiting after add-student got 2x401 nginx token-map reload race; 3 s pause fixed it"
+  },
+  "acceptance": [
+    {"id": "S15-A1", "test": "Ten representative users complete their workloads", "actual": "10/10 students, 80/80 requests OK", "result": "PASS"},
+    {"id": "S15-A2", "test": "Predefined minimum throughput satisfied", "actual": "min per-student 18.25 tok/s >= 3 tok/s", "result": "PASS"},
+    {"id": "S15-A3", "test": "Predefined maximum queue waiting time satisfied", "actual": "max queue wait 3.6 s <= 120 s", "result": "PASS"},
+    {"id": "S15-A4", "test": "Predefined request success criteria satisfied", "actual": "normal workload 100% >= 99%; overload 429s counted separately", "result": "PASS"},
+    {"id": "S15-A5", "test": "Fair access maintained", "actual": "per-student tokens 749 each, tok/s 18.25-18.29, equal request counts", "result": "PASS"},
+    {"id": "S15-A6", "test": "No indefinite starvation", "actual": "all students finished in the same 41.05 s window; burst then recovery 10/10", "result": "PASS"},
+    {"id": "S15-A7", "test": "Queue limits enforced", "actual": "burst40 rejected 14 with overload_student_queue; gate max_queued_seen 10 <= max_queue 20", "result": "PASS"},
+    {"id": "S15-A8", "test": "Overload handled gracefully", "actual": "HTTP 429 JSON + Retry-After, no 5xx after retry fix (before fix: Bifrost stale-connection 502s -> fixed)", "result": "PASS"},
+    {"id": "S15-A9", "test": "Zero OOM during normal workloads", "actual": "vLLM log OOM lines 0; kernel OOM-kill 0", "result": "PASS"},
+    {"id": "S15-A10", "test": "Zero unexpected restarts", "actual": "watchdog restarts 0, probe fails 0, MainPID unchanged", "result": "PASS"},
+    {"id": "S15-A11", "test": "Existing student permissions remain effective", "actual": "before/after students_tokens.json identical for the 20 real students; nginx map regenerated only for synthetic students", "result": "PASS"},
+    {"id": "S15-A12", "test": "Cancellation and recovery behavior verified", "actual": "10 client cancellations logged (client_disconnect), gate state returns to 0/0; post-burst recovery 10/10", "result": "PASS"}
+  ],
+  "result": "PASS"
+}

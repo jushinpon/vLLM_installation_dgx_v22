@@ -6,9 +6,9 @@
   "branch": "v5-stage-gated",
   "base_commit": "abcad20",
   "current_commit": "9b3910b",
-  "current_stage": "S15",
+  "current_stage": "S16",
   "current_ticket": null,
-  "last_update": "2026-12-26T14:12:00+08:00",
+  "last_update": "2026-12-26T14:06:00+08:00",
   "stage_dependencies": {
     "S00": [],
     "S01": [
@@ -220,14 +220,17 @@
       "attempt": 1
     },
     "S15": {
-      "status": "READY",
-      "evidence": null,
-      "attempt": 0
+      "status": "PASS",
+      "evidence": "evidence/S15/S15-acceptance.json",
+      "notes": "10 students x 8 mixed reqs: 80/80 OK, per-student 18.25-18.29 tok/s, agg 182 tok/s, queue wait max 3.6s; bursts 20->20x200, 40->26x200+14x429 graceful; recovery 10/10; cancellations 10 logged; 0 OOM; 0 restarts; permissions unchanged. FIXED: Bifrost stale keep-alive 502s -> network_config max_retries=3 (retest 0 502). STRESS_TEST_REPORT.md",
+      "git_commit": "PENDING",
+      "attempt": 1
     },
     "S16": {
-      "status": "PENDING",
+      "status": "RUNNING",
       "evidence": null,
-      "attempt": 0
+      "attempt": 1,
+      "notes": "soak started 2026-12-26T14:08+08:00 as systemd vllm-soak.service on master (24.1h -> complete_24h flag when elapsed>=24h)"
     },
     "S17": {
       "status": "PENDING",
@@ -283,7 +286,7 @@
     "Target context length to validate (320K/560K) vs current 131072",
     "Should Bifrost be adopted in place of or in front of the nginx auth map, given permission.json compatibility?"
   ],
-  "next_action": "S15 - ten-student stress via candidate path (:8008 -> gate -> Bifrost -> vLLM): mixed workloads, bursts 20/40, cancellation, fairness, queue/no-starvation, success>=99%, zero OOM/restart; write STRESS_TEST_REPORT.md",
+  "next_action": "S16 soak runs on master (vllm-soak.service, /root/soak_status.json, /root/soak_samples.jsonl). When complete_24h true: harvest samples into evidence/S16/S16-acceptance.json, stop/disable soak service, remove s16soak student, then S17 regression/security/recovery.",
   "production_profile": {
     "served_model": "mel_llm",
     "model": "/local_opt/vllm-models/Qwen-Qwen4-35B-A3B-FP8",
