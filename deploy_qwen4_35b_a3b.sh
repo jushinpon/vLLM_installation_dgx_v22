@@ -10,7 +10,7 @@ BACKEND_HOST="node13"
 RUNTIME_ROOT="/local_opt/vllm-install-qwen38-v0271"
 TARGET_MODEL="/local_opt/vllm-models/Qwen-Qwen4-35B-A3B-FP8"
 # Tunables (S08 measured defaults)
-MAX_MODEL_LEN="${MAX_MODEL_LEN:-131072}"
+MAX_MODEL_LEN="${MAX_MODEL_LEN:-560000}"
 GPU_MEM_UTIL="${GPU_MEM_UTIL:-0.75}"
 MAX_NUM_SEQS="${MAX_NUM_SEQS:-10}"
 

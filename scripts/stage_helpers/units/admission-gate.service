@@ -1,0 +1,14 @@
+[Unit]
+Description=MEL vLLM admission gate (loopback 127.0.0.1:8009 -> Bifrost 127.0.0.1:8081)
+After=network.target bifrost.service
+
+[Service]
+Type=simple
+WorkingDirectory=/local_opt/lab-vllm-gateway
+ExecStart=/usr/bin/python3 /local_opt/lab-vllm-gateway/admission_gate.py --listen-port 8009 --backend-port 8081
+Restart=no
+StandardOutput=append:/local_opt/lab-vllm-gateway/admission_gate.log
+StandardError=inherit
+
+[Install]
+WantedBy=multi-user.target

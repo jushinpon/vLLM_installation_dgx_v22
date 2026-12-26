@@ -651,10 +651,19 @@ sub start_server {
 
     archive_server_log();
 
-    my $cmd = qq{nohup } . shell_quote($LAUNCHER) . qq{ >> } . shell_quote($LOG_FILE) . qq{ 2>&1 < /dev/null & echo \$!};
-    my $pid = chomped(capture_cmd(['bash', '-lc', $cmd], 0));
-
-    die "Failed to start vLLM server. Raw PID output: $pid\n" unless $pid =~ /^\d+$/;
+    my $pid;
+    if (-f '/etc/systemd/system/vllm-mel.service') {
+        my $rc = system('systemctl', 'restart', 'vllm-mel.service');
+        die "systemctl restart vllm-mel.service failed rc=$rc\n" if $rc != 0;
+        $pid = chomped(capture_cmd(['bash', '-lc', q{systemctl show -p MainPID --value vllm-mel.service}], 0));
+        die "systemd unit vllm-mel.service has no MainPID (got '$pid')\n" unless $pid =~ /^\d+$/ && $pid > 0;
+        $pid =~ s/\s+//g;
+        print "Started via systemd: vllm-mel.service MainPID=$pid\n";
+    } else {
+        my $cmd = qq{nohup } . shell_quote($LAUNCHER) . qq{ >> } . shell_quote($LOG_FILE) . qq{ 2>&1 < /dev/null & echo \$!};
+        $pid = chomped(capture_cmd(['bash', '-lc', $cmd], 0));
+        die "Failed to start vLLM server. Raw PID output: $pid\n" unless $pid =~ /^\d+$/;
+    }
     write_text($PID_FILE, "$pid\n");
 
     my $timeout = $cfg->{startup_timeout} || 2400;
@@ -734,6 +743,7 @@ sub prune_archived_server_logs {
 }
 
 sub stop_existing_vllm {
+    system('systemctl', 'stop', 'vllm-mel.service') if -f '/etc/systemd/system/vllm-mel.service';
     system('bash', '-lc', q{pkill -f "vllm.entrypoints.openai.api_server" >/dev/null 2>&1 || true});
     system('bash', '-lc', q{pkill -f "VLLM::EngineCore" >/dev/null 2>&1 || true});
     system('bash', '-lc', q{pkill -f "/local_opt/vllm-install/.vllm/bin/python" >/dev/null 2>&1 || true});
@@ -761,6 +771,11 @@ sub show_status {
     print "Host      : $HOSTNAME\n";
     print "PID file  : " . ($pid || 'none') . "\n";
     print "Running   : " . (pid_running($pid) ? 'yes' : 'no') . "\n";
+    if (-f '/etc/systemd/system/vllm-mel.service') {
+        my $sd = chomped(capture_cmd(['bash', '-lc', q{systemctl is-active vllm-mel.service; systemctl is-enabled vllm-mel.service}], 0));
+        $sd =~ s/\n/\//g;
+        print "Systemd   : $sd\n";
+    }
 
     if (%$cfg) {
         print "Venv      : $cfg->{venv_root}\n";

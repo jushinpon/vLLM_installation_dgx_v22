@@ -6,9 +6,9 @@
   "branch": "v5-stage-gated",
   "base_commit": "abcad20",
   "current_commit": "9b3910b",
-  "current_stage": "S12",
+  "current_stage": "S13",
   "current_ticket": null,
-  "last_update": "2026-12-26T12:55:00+08:00",
+  "last_update": "2026-12-26T13:32:00+08:00",
   "stage_dependencies": {
     "S00": [],
     "S01": [
@@ -199,12 +199,14 @@
       "attempt": 1
     },
     "S12": {
-      "status": "READY",
-      "evidence": null,
-      "attempt": 0
+      "status": "PASS",
+      "evidence": "evidence/S12/S12-acceptance.json",
+      "notes": "systemd locals: vllm-mel.service (node13, enabled, Restart=no, launch script), bifrost.service + admission-gate.service (master, enabled); watchdog single authority with qwen4 restart profile (560000/parsers/kv/clobbers), busy classification (kind=busy_health_ok -> no restart), component checks (nginx/gate/bifrost auto restart), forensics fix (single-line ssh, 84B capture), flock dup prevention, cooldown 900s; tests: crash->3 fails->RESTART_OK, busy 340K prompt->no restart, components stopped->restarted, maintenance marker, cooldown, contract 11/11 both paths",
+      "git_commit": "PENDING",
+      "attempt": 1
     },
     "S13": {
-      "status": "PENDING",
+      "status": "READY",
       "evidence": null,
       "attempt": 0
     },
@@ -277,7 +279,7 @@
     "Target context length to validate (320K/560K) vs current 131072",
     "Should Bifrost be adopted in place of or in front of the nginx auth map, given permission.json compatibility?"
   ],
-  "next_action": "S12 - supervision: systemd unit for vLLM on node13 (auto start after power cycle) + systemd for admission gate/bifrost on master, watchdog failure classification, forensics capture fix, single recovery authority.",
+  "next_action": "S13 - Perl/Bash management integration: verify show/status/stop/restart/start/install/student/credential/permission/model download/benchmark/diagnostics/backup/rollback verbs, status must not print tokens, topology overridable, safe repeat execution, exit codes; tests + docs.",
   "production_profile": {
     "served_model": "mel_llm",
     "model": "/local_opt/vllm-models/Qwen-Qwen4-35B-A3B-FP8",

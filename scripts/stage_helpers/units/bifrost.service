@@ -1,0 +1,16 @@
+[Unit]
+Description=Bifrost LLM gateway (MEL lab, loopback 127.0.0.1:8081)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+EnvironmentFile=/root/.bifrost_secrets
+WorkingDirectory=/local_opt/bifrost
+ExecStart=/local_opt/bifrost/bifrost-http -app-dir /local_opt/bifrost -host 127.0.0.1 -port 8081 -log-style pretty
+Restart=no
+StandardOutput=append:/local_opt/bifrost/bifrost.log
+StandardError=inherit
+
+[Install]
+WantedBy=multi-user.target

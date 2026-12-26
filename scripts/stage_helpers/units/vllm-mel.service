@@ -1,0 +1,20 @@
+[Unit]
+Description=vLLM server mel_llm (Qwen4-35B-A3B-FP8) - MEL lab node13
+After=network-online.target local-fs.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+Environment=HOME=/root
+ExecStart=/local_opt/vllm-service-qwen35b/bin/launch_vllm_v022_qwen35b_node13.sh
+Restart=no
+KillMode=mixed
+KillSignal=SIGTERM
+TimeoutStopSec=90
+SendSIGKILL=yes
+LimitNOFILE=1048576
+StandardOutput=append:/local_opt/vllm-service-qwen35b/hosts/node13/logs/vllm_server.log
+StandardError=inherit
+
+[Install]
+WantedBy=multi-user.target

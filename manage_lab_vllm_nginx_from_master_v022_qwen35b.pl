@@ -434,6 +434,7 @@ if [ -f "\$MAINTENANCE_FILE" ]; then
   log "MAINTENANCE_STALE_CLEARED age_sec=\$age"
 fi
 
+
 read_int_file() {
   local f="\$1"
   if [ -f "\$f" ]; then
@@ -461,12 +462,9 @@ capture_forensics() {
   journalctl -k --since '-30 minutes' --no-pager > "\$out_dir/master_kernel_last_30m.log" 2>&1 || true
 
   if [ -x "\$BACKEND_FORENSICS_SCRIPT" ]; then
-    timeout 75 ssh -n -o BatchMode=yes -o ConnectTimeout=8 "\$BACKEND_HOST" \
-      "\$BACKEND_FORENSICS_SCRIPT --incident-id=\$incident_id" \
-      > "\$out_dir/node13_capture_path.log" 2>&1 || true
+    timeout 75 ssh -n -o BatchMode=yes -o ConnectTimeout=8 "\$BACKEND_HOST" "\$BACKEND_FORENSICS_SCRIPT --incident-id=\$incident_id" > "\$out_dir/node13_capture_path.log" 2>&1 || true
   else
-    printf 'backend forensic script missing: %s\\n' "\$BACKEND_FORENSICS_SCRIPT" \
-      > "\$out_dir/node13_capture_path.log"
+    printf 'backend forensic script missing: %s\\n' "\$BACKEND_FORENSICS_SCRIPT" > "\$out_dir/node13_capture_path.log"
   fi
 
   log "FORENSICS_CAPTURE incident_id=\$incident_id trigger=\$trigger master_dir=\$out_dir"
@@ -491,8 +489,10 @@ def fail(msg):
     print("PROBE_FAIL", msg)
     sys.exit(1)
 
+kind = "kind=unknown"
 try:
     t0 = time.time()
+    kind = "kind=health_check"
     with urllib.request.urlopen(base + "/health", timeout=8) as r:
         if r.status != 200:
             fail(f"health_http={r.status}")
@@ -501,7 +501,7 @@ try:
         data = json.loads(r.read().decode("utf-8", "replace"))
     model_ids = [m.get("id", "") for m in data.get("data", [])]
     if model not in model_ids:
-        fail("model_not_listed=" + ",".join(model_ids))
+        fail("kind=model_missing model_not_listed=" + ",".join(model_ids))
 
     payload = {
         "model": model,
@@ -517,8 +517,20 @@ try:
         headers={"Content-Type": "application/json"},
         method="POST",
     )
-    with urllib.request.urlopen(req, timeout=timeout) as r:
-        body = json.loads(r.read().decode("utf-8", "replace"))
+    kind = "kind=gen_failed"
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            body = json.loads(r.read().decode("utf-8", "replace"))
+    except Exception as e2:
+        m2 = type(e2).__name__ + ": " + str(e2)
+        if "timed out" in m2.lower() or "timeout" in m2.lower():
+            try:
+                with urllib.request.urlopen(base + "/health", timeout=5) as hr:
+                    if hr.status == 200:
+                        fail("kind=busy_health_ok " + m2)
+            except Exception:
+                pass
+        fail("kind=gen_timeout_or_error " + m2)
     content = (body["choices"][0]["message"].get("content") or "").strip()
     if "OK" not in content.upper():
         fail("unexpected_content=" + content[:120])
@@ -526,7 +538,7 @@ try:
     print("PROBE_OK elapsed_sec=%.2f content=%s" % (time.time() - t0, content[:120]))
     sys.exit(0)
 except Exception as e:
-    fail(type(e).__name__ + ": " + str(e))
+    fail(kind + " " + type(e).__name__ + ": " + str(e))
 PY'
 }
 
@@ -548,8 +560,16 @@ restart_backend() {
       --max-model-len=$OPT{max_model_len} \\
       --max-num-batched-tokens=$OPT{max_num_batched_tokens} \\
       --max-num-seqs=$OPT{max_num_seqs} \\
-      --tool-call-parser=qwen3_xml \\
-      --reasoning-parser=qwen3 \\
+      --kv-cache-dtype=$OPT{kv_cache_dtype} \\
+      --tool-call-parser=$OPT{tool_call_parser} \\
+      --reasoning-parser=$OPT{reasoning_parser} \\
+      --default-chat-template-kwargs="" \\
+      --limit-mm-per-prompt="" \\
+      --speculative-method="" \\
+      --speculative-model="" \\
+      --num-speculative-tokens="" \\
+      --performance-mode="" \\
+      --optimization-level="" \\
 $watchdog_extra_args      --smoke-test-after-start
   ) >> "\$LOG_FILE" 2>&1
   local rc=\$?
@@ -563,6 +583,38 @@ $watchdog_extra_args      --smoke-test-after-start
   return "\$rc"
 }
 
+classify_hint() {
+  local p
+  p=\$(ssh -n -o BatchMode=yes -o ConnectTimeout=5 "\$BACKEND_HOST" 'pgrep -f "[v]llm.entrypoints.openai.api_server" >/dev/null 2>&1 && echo running || echo missing' 2>/dev/null)
+  printf "backend_process=%s" "\${p:-unknown}"
+}
+
+check_components() {
+  local nginx_code gate_code bifrost_code
+  nginx_code=\$(curl -s -o /dev/null -w "%{http_code}" -m 5 http://127.0.0.1:9000/healthz 2>/dev/null || true)
+  gate_code=\$(curl -s -o /dev/null -w "%{http_code}" -m 5 http://127.0.0.1:8009/_admission/state 2>/dev/null || true)
+  bifrost_code=\$(curl -s -o /dev/null -w "%{http_code}" -m 5 http://127.0.0.1:8081/health 2>/dev/null || true)
+  log "COMPONENTS nginx=\${nginx_code:-000} gate=\${gate_code:-000} bifrost=\${bifrost_code:-000}"
+  if [ "\$nginx_code" != "200" ]; then
+    log "CLASSIFY nginx_unhealthy code=\$nginx_code action=reload_or_restart"
+    if nginx -t >/dev/null 2>&1; then
+      nginx -s reload >/dev/null 2>&1 || systemctl restart nginx >/dev/null 2>&1 || true
+    else
+      systemctl restart nginx >/dev/null 2>&1 || true
+    fi
+  fi
+  if [ "\$bifrost_code" != "200" ]; then
+    log "CLASSIFY bifrost_unhealthy code=\$bifrost_code action=systemctl_restart"
+    systemctl restart bifrost >/dev/null 2>&1 || true
+  fi
+  if [ "\$gate_code" != "200" ]; then
+    log "CLASSIFY gate_unhealthy code=\$gate_code action=systemctl_restart"
+    systemctl restart admission-gate >/dev/null 2>&1 || true
+  fi
+}
+
+check_components
+
 probe_output="\$(probe_backend_generation 2>&1)"
 probe_rc=\$?
 
@@ -572,11 +624,17 @@ if [ "\$probe_rc" -eq 0 ]; then
   exit 0
 fi
 
+if [[ "\$probe_output" == *"kind=busy_health_ok"* ]]; then
+  echo 0 > "\$FAIL_FILE"
+  log "CLASSIFY busy_or_long_prefill action=no_restart detail=\$probe_output"
+  exit 0
+fi
+
 fail_count="\$(read_int_file "\$FAIL_FILE")"
 fail_count="\${fail_count:-0}"
 fail_count=\$((fail_count + 1))
 echo "\$fail_count" > "\$FAIL_FILE"
-log "PROBE_FAIL count=\$fail_count/\$FAIL_THRESHOLD detail=\$probe_output"
+log "PROBE_FAIL count=\$fail_count/\$FAIL_THRESHOLD detail=\$probe_output classify=\$(classify_hint)"
 capture_forensics "probe_fail_\$fail_count"
 
 if [ "\$fail_count" -lt "\$FAIL_THRESHOLD" ]; then

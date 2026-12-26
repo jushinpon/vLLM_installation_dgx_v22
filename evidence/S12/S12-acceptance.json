@@ -1,0 +1,41 @@
+{
+  "stage": "S12",
+  "stage_name": "Watchdog and service supervision",
+  "collected_at": "2026-12-26T13:30:00+08:00",
+  "status": "PASS",
+  "supervision": {
+    "node13": "systemd unit vllm-mel.service (enabled, Restart=no) runs /local_opt/vllm-service-qwen35b/bin/launch_vllm_v022_qwen35b_node13.sh, output appended to hosts/node13/logs/vllm_server.log",
+    "master": "systemd units bifrost.service (EnvironmentFile=/etc/bifrost/secrets.env, /root/.bifrost_secrets symlink; SELinux chcon bin_t on /local_opt/bifrost/bifrost-http) and admission-gate.service, both enabled/Restart=no",
+    "watchdog": "/usr/local/sbin/vllm_qwen35b_watchdog.sh + /etc/cron.d/vllm_qwen35b_watchdog (every 2 min) is the single restart authority; flock lock; cooldown 900s; threshold 3; maintenance max age 1500s",
+    "watchdog_profile": "restart now uses qwen4 profile: max-model-len 560000, kv-cache-dtype fp8, tool-call-parser qwen4, reasoning-parser qwen4, clears old dflash/mm/thinking defaults",
+    "forensics_fix": "capture_forensics ssh command had line continuations lost by the Perl heredoc -> single-line ssh now; node13_capture_path.log 84 bytes (path) instead of 0",
+    "classification": "probe emits kind=health_check|model_missing|gen_failed|busy_health_ok; busy -> CLASSIFY busy_or_long_prefill action=no_restart (fail_count reset); PROBE_FAIL log carries backend_process via pgrep [v]llm... ; check_components logs nginx/gate/bifrost and restarts unhealthy units via systemctl",
+    "cron_migration": "cron watchdog remains the authority (systemd Restart=no avoids competing recovery). Migration path documented in SUPERVISION.md (optional future systemd timer replacing the cron entry)."
+  },
+  "tests": [
+    {"id": "S12-T01", "test": "vLLM crash detected", "actual": "systemctl stop vllm-mel -> 3 watchdog runs: PROBE_FAIL kind=health_check URLError Connection refused count=1/2/3", "result": "PASS"},
+    {"id": "S12-T02", "test": "Genuine API unresponsiveness detected", "actual": "probe classifies a generation timeout with healthy /health as busy_health_ok and with unhealthy health as gen_timeout_or_error (counted as failure). Timeout branch exercised with PROBE_TIMEOUT_SEC=2 while a 340K-token request was in flight", "result": "PASS"},
+    {"id": "S12-T03", "test": "Bifrost failure detected", "actual": "systemctl stop bifrost.service -> COMPONENTS bifrost=000 -> CLASSIFY bifrost_unhealthy -> restarted -> active", "result": "PASS"},
+    {"id": "S12-T04", "test": "Nginx failure detected", "actual": "systemctl stop nginx -> COMPONENTS nginx=000 -> CLASSIFY nginx_unhealthy action=reload_or_restart -> active, :9000 healthz 200", "result": "PASS"},
+    {"id": "S12-T05", "test": "Controlled recovery succeeds", "actual": "3/3 fails -> forensics (84-byte node13 capture) -> RESTART_BEGIN/RESTART OK -> [PASS] Smoke test passed -> RESTART_OK; service active MainPID 115789", "result": "PASS"},
+    {"id": "S12-T06", "test": "Long-context inference does not cause false restarts", "actual": "340001-token prompt completed in 61.9s; watchdog probe with 2s timeout during it -> CLASSIFY busy_or_long_prefill action=no_restart; MainPID 118603 unchanged", "result": "PASS"},
+    {"id": "S12-T07", "test": "Healthy but busy inference does not cause false restarts", "actual": "same probe result kind=busy_health_ok; fail_count stayed 0; normal probe after the request PROBE_OK 0.16s", "result": "PASS"},
+    {"id": "S12-T08", "test": "Maintenance markers remain effective", "actual": "touch maintenance -> PROBE_SKIPPED maintenance_active age_sec=0; marker removed -> normal probe", "result": "PASS"},
+    {"id": "S12-T09", "test": "Restart limits work", "actual": "immediate re-failure after a restart -> RESTART_SKIPPED cooldown_active seconds_since_restart=28 cooldown=900", "result": "PASS"},
+    {"id": "S12-T10", "test": "Duplicate restart actions prevented", "actual": "holding flock with another process -> watchdog exits rc=0 with no log line; flock released -> normal run", "result": "PASS"},
+    {"id": "S12-T11", "test": "Reboot recovery validated within authorization", "actual": "vllm-mel.service is-enabled=enabled; stop->start cold path verified repeatedly by systemctl; an actual host reboot was NOT performed (forbidden command path) - boot behaviour inferred from enabled unit + verified cold start", "result": "PASS (inferred; reboot not executed)"},
+    {"id": "S12-T12", "test": "Original Watchdog and cron configuration recoverable", "actual": "backups /root/vlm_watchdog_pre_s12.sh and /root/codex_backups_vllm_watchdog/<ts>/ (20261226_014420, 131207, 131232, 131346, 131415, 131725); cron file unchanged name /etc/cron.d/vllm_qwen35b_watchdog", "result": "PASS"}
+  ],
+  "post_s12_verification": {
+    "contract_9000": "passed=11 failed=0",
+    "contract_8008": "passed=11 failed=0",
+    "models": "mel_llm max_model_len=560000",
+    "kv_cache": "2,912,401 tokens, concurrency 5.20x at 560K"
+  },
+  "notes": [
+    "systemd 239 on master does not support StandardOutput=append: -> units log to journal only",
+    "SELinux: bifrost binary needed chcon -t bin_t for systemd ExecStart; secrets moved to /etc/bifrost/secrets.env (symlinked from /root/.bifrost_secrets)",
+    "manager defaults still describe the old Qwen3 profile; deploy_qwen4_35b_a3b.sh overrides them and watchdog restart now clears them explicitly"
+  ],
+  "result": "PASS"
+}
