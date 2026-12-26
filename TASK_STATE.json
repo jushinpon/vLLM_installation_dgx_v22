@@ -6,9 +6,9 @@
   "branch": "v5-stage-gated",
   "base_commit": "abcad20",
   "current_commit": "9b3910b",
-  "current_stage": "S11",
+  "current_stage": "S12",
   "current_ticket": null,
-  "last_update": "2026-12-26T12:44:00+08:00",
+  "last_update": "2026-12-26T12:55:00+08:00",
   "stage_dependencies": {
     "S00": [],
     "S01": [
@@ -192,12 +192,14 @@
       "attempt": 1
     },
     "S11": {
-      "status": "READY",
-      "evidence": null,
-      "attempt": 0
+      "status": "PASS",
+      "evidence": "evidence/S11/S11-acceptance.json",
+      "notes": "admission gate py3.6 on master 127.0.0.1:8009 (nginx :8008 -> gate -> Bifrost -> vLLM); max_concurrent 10, per_student 4, queue 20, per_student_queue 2, token_budget 1.5M, wait 120s; overload 429 JSON, cancellation release 0.5s, fairness verified; contract 11/11; ADMISSION_POLICY.md",
+      "git_commit": "PENDING",
+      "attempt": 1
     },
     "S12": {
-      "status": "PENDING",
+      "status": "READY",
       "evidence": null,
       "attempt": 0
     },
@@ -275,7 +277,7 @@
     "Target context length to validate (320K/560K) vs current 131072",
     "Should Bifrost be adopted in place of or in front of the nginx auth map, given permission.json compatibility?"
   ],
-  "next_action": "S11 — adaptive admission + OOM prevention (bounded queue, token-aware reservation, per-student fairness, cancellation), then S12 supervision (systemd unit + watchdog classification).",
+  "next_action": "S12 - supervision: systemd unit for vLLM on node13 (auto start after power cycle) + systemd for admission gate/bifrost on master, watchdog failure classification, forensics capture fix, single recovery authority.",
   "production_profile": {
     "served_model": "mel_llm",
     "model": "/local_opt/vllm-models/Qwen-Qwen4-35B-A3B-FP8",

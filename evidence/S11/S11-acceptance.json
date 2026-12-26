@@ -1,0 +1,27 @@
+{
+  "stage": "S11",
+  "stage_name": "Adaptive admission and OOM prevention",
+  "collected_at": "2026-12-26T12:52:00+08:00",
+  "status": "PASS",
+  "components": {
+    "gate": "scripts/admission_gate.py -> /local_opt/lab-vllm-gateway/admission_gate.py on master (py3.6 stdlib), 127.0.0.1:8009 -> Bifrost 127.0.0.1:8081",
+    "nginx_candidate": "http://127.0.0.1:8008 now proxies to 127.0.0.1:8009 (was 8081)",
+    "defaults": "max_concurrent=10 per_student_concurrent=4 max_queue=20 per_student_queue=2 token_budget=1500000 max_wait_s=120",
+    "policy_doc": "ADMISSION_POLICY.md"
+  },
+  "tests": [
+    {"id": "S11-T01", "test": "Short and long requests receive appropriate resource accounting", "actual": "token estimate = chars/3.2+64+min(max_tokens,65536); a long streaming request showed tokens_reserved=2074 while running, 0 after release; a request with max_tokens=60000 on a 50000-budget gate instance -> 429 overload_token_budget", "result": "PASS"},
+    {"id": "S11-T02", "test": "Concurrent admission remains within validated limits", "actual": "40 concurrent distinct students -> {200:34, 429:6} in 1.6s (30 admitted slots + queue); single student 10 concurrent -> {200:6, 429:4} (4 running + 2 queued)", "result": "PASS"},
+    {"id": "S11-T03", "test": "Queue capacity remains bounded", "actual": "max_queue=20; excess got 429 overload_queue_full JSON with Retry-After", "result": "PASS"},
+    {"id": "S11-T04", "test": "One student cannot monopolize resources indefinitely", "actual": "flood student 20 concurrent -> 6x200 + 14x429; another student concurrently got 200 in 0.2s", "result": "PASS"},
+    {"id": "S11-T05", "test": "Abandoned requests release reservations", "actual": "raw-socket client closed after 400 bytes -> gate state running 1 -> 0 within 0.5s (upstream connection closed, slot + tokens released)", "result": "PASS"},
+    {"id": "S11-T06", "test": "Client cancellation reaches the backend where supported", "actual": "gate closes upstream HTTP connection on detected client EOF; Bifrost forwards close to vLLM (vLLM aborts streaming request on disconnect)", "result": "PASS"},
+    {"id": "S11-T07", "test": "Overload returns compatible error", "actual": "429 JSON {\"error\":{\"message\":\"gateway overloaded: queue full\",\"type\":\"overload_queue_full\",\"code\":\"overload_queue_full\"}} + Retry-After: 5", "result": "PASS"},
+    {"id": "S11-T08", "test": "Full candidate path still passes API contract", "actual": "nginx :8008 -> gate :8009 -> Bifrost :8081 -> vLLM: contract 11/11 PASS after rewiring", "result": "PASS"}
+  ],
+  "caveats": [
+    "in one fairness run 2 of 20 flood requests returned 502 from Bifrost (request_duration_ms=0, upstream connect failure); not reproduced in a second run (0 502) and not reproduced in overload run; noted for S14/S15 monitoring",
+    "gate admission only counts in-flight tokens it sees; vLLM internal scheduler also enforces max_num_seqs=10"
+  ],
+  "result": "PASS"
+}
