@@ -1,0 +1,21 @@
+{
+  "stage_id": "S0",
+  "stage_name": "Golden Baseline Certification",
+  "evaluated_at": null,
+  "decision": "PENDING",
+  "status": "IN_PROGRESS",
+  "acceptance_tests": {
+    "S0-AT01": "PENDING — soak started 2026-12-26T13:55:30+08:00; at 2026-12-26T23:37+08:00 elapsed_h=9.67 cycles=117 complete_24h=false",
+    "S0-AT02": "PENDING — samples so far: dmesg_oom_kills=0, vllm_oom_lines=0",
+    "S0-AT03": "PENDING — samples so far: MainPID unchanged, watchdog RESTART_BEGIN count 0",
+    "S0-AT04": "PENDING — final GPU/driver scan not yet run",
+    "S0-AT05": "PENDING — will rerun contract 11/11 + auth negatives + students hash after soak",
+    "S0-AT06": "PENDING — last check 2026-12-26 14:00 CST: mel_llm 560000 (will recheck)",
+    "S0-AT07": "PENDING — tool/thinking probes scheduled post-soak",
+    "S0-AT08": "PENDING — benchmark rerun scheduled post-soak",
+    "S0-AT09": "PENDING — golden baseline backup dir to be created post-soak",
+    "S0-AT10": "PENDING — rollback validation scheduled post-soak"
+  },
+  "evidence": ["reports/stage_00/stage_plan.md"],
+  "notes": "Gate G0 requires complete_24h soak (2026-12-27 13:55:30 CST) with zero anomalies; no production changes before that (PROTECTED_SCOPE.md)."
+}

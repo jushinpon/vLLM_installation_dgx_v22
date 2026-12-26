@@ -1,0 +1,29 @@
+{
+  "project_id": "dgx-spark-fp8-optimization",
+  "run_id": "run-2026-12-26-001",
+  "framework": "idea-to-delivery + stage-gated-atdd",
+  "ideas_file": "IDEAS.md",
+  "created_at": "2026-12-26T23:40:00+08:00",
+  "current_stage": "S0",
+  "current_ticket": null,
+  "stage_order": ["S0", "S1", "S2", "S3", "S4", "S5", "S6", "S7"],
+  "stages": {
+    "S0": {"name": "Golden Baseline Certification", "status": "IN_PROGRESS", "retry_count": 0,
+           "started_at": "2026-12-26T23:40:00+08:00", "blocked_on": "running soak complete_24h ~2026-12-27T13:55:30+08:00",
+           "evidence": ["reports/stage_00/stage_plan.md"]},
+    "S1": {"name": "Research and Technical Feasibility", "status": "NOT_STARTED"},
+    "S2": {"name": "Stable vLLM FP8 Optimization", "status": "NOT_STARTED"},
+    "S3": {"name": "Stable SGLang FP8 Prototype", "status": "NOT_STARTED"},
+    "S4": {"name": "Advanced FP8 Acceleration", "status": "NOT_STARTED"},
+    "S5": {"name": "Unified Scientific Workload Benchmark", "status": "NOT_STARTED"},
+    "S6": {"name": "Production Qualification and Final Soak", "status": "NOT_STARTED"},
+    "S7": {"name": "Production Delivery and Lifecycle", "status": "NOT_STARTED"}
+  },
+  "tickets": {},
+  "evidence_references": [],
+  "checkpoints": [
+    {"at": "2026-12-26T23:40:00+08:00", "note": "Entry gate PASS (validate-ideas.py); governance artifacts written; V5 S16 soak continues (9.7h/24h at creation)."}
+  ],
+  "failure_history": [],
+  "last_update": "2026-12-26T23:45:00+08:00"
+}

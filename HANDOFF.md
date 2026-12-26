@@ -1,5 +1,20 @@
 # HANDOFF.md — V5.0 deployment (Qwen4 cycle) — updated 2026-12-26 14:05 CST
 
+## 2026-12-26 23:40 CST — NEW PLAN ENTERED: IDEAS.md (fp8_optimization)
+
+Owner brief "DGX Spark Qwen4-35B-A3B FP8 高穩定性與高吞吐量最佳化計畫" is now the active plan.
+- Framework: skill `idea-to-delivery` + `stage-gated-atdd` loaded; entry gate PASS
+  (`validate-ideas.py` on `IDEAS.md`, 21 KB).
+- Governance: `DECISIONS.md` (ADR-0001..0007), `PROTECTED_SCOPE.md`, `STAGES.md`,
+  `VERIFICATION_PLAN.md`, `REQUIREMENTS_TRACEABILITY.md`, `FP8_TASK_STATE.json`.
+- Stage 0 (Golden Baseline Certification) = IN_PROGRESS, blocked only on the running soak
+  (`vllm-soak.service`; at 23:37 CST: 9.67 h / 24 h, 117 cycles, 0 failures; `complete_24h` ~ 2026-12-27 13:55:30).
+  Plan: `reports/stage_00/stage_plan.md`, gate: `reports/stage_00/gate_decision.json` (PENDING).
+- ADR-0004: V5 S19 cutover (:9000 -> gate/Bifrost) is DEFERRED/not executed; production path
+  stays :9000 -> node13:8000 for the baseline. V5 resume cron updated accordingly.
+- On resume after soak: harvest S16 evidence -> remove s16soak -> Stage 0 AT01..AT10 -> G0 ->
+  Stage 1 research (ego-lite verified sources). Do not modify production during soak.
+
 ## Status
 S00–S15 **PASS** (evidence under `evidence/S0x/..S15/`), **S16 soak RUNNING**,
 S17–S21 pending.
