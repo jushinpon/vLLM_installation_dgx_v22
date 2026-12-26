@@ -9,7 +9,7 @@ while [ $# -gt 0 ]; do
   shift
 done
 
-GW="http://127.0.0.1:9000"
+GW="${GW:-http://127.0.0.1:9000}"
 TOKFILE="/local_opt/lab-vllm-gateway/config/students_tokens.json"
 TOK="${VLLM_API_KEY:-}"
 if [ -z "$TOK" ] && [ -r "$TOKFILE" ]; then

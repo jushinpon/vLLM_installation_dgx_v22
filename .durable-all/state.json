@@ -1,0 +1,79 @@
+{
+  "task": "V5.0 deployment: S08-S21 (Qwen4-35B-A3B-FP8 live; tune memory, integrate bifrost/nginx/admission/watchdog, benchmark, stress, soak, cutover, docs)",
+  "created": "2026-12-26T12:15:00",
+  "updated": "2026-12-26T12:15:00",
+  "phases": {
+    "s08_memory_budget": {
+      "status": "active",
+      "note": "",
+      "evidence": ""
+    },
+    "s09_bifrost": {
+      "status": "pending",
+      "note": "",
+      "evidence": ""
+    },
+    "s10_nginx_integration": {
+      "status": "pending",
+      "note": "",
+      "evidence": ""
+    },
+    "s11_admission": {
+      "status": "pending",
+      "note": "",
+      "evidence": ""
+    },
+    "s12_supervision": {
+      "status": "pending",
+      "note": "",
+      "evidence": ""
+    },
+    "s13_management": {
+      "status": "pending",
+      "note": "",
+      "evidence": ""
+    },
+    "s14_benchmark": {
+      "status": "pending",
+      "note": "",
+      "evidence": ""
+    },
+    "s15_stress": {
+      "status": "pending",
+      "note": "",
+      "evidence": ""
+    },
+    "s16_soak": {
+      "status": "pending",
+      "note": "",
+      "evidence": ""
+    },
+    "s17_regression": {
+      "status": "pending",
+      "note": "",
+      "evidence": ""
+    },
+    "s18_review": {
+      "status": "pending",
+      "note": "",
+      "evidence": ""
+    },
+    "s19_cutover": {
+      "status": "pending",
+      "note": "",
+      "evidence": ""
+    },
+    "s20_verify": {
+      "status": "pending",
+      "note": "",
+      "evidence": ""
+    },
+    "s21_release": {
+      "status": "pending",
+      "note": "",
+      "evidence": ""
+    }
+  },
+  "decision_log": [],
+  "notes": []
+}

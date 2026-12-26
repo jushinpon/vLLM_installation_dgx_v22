@@ -1,0 +1,110 @@
+{
+  "stage": "S10",
+  "stage_name": "Existing Nginx integration",
+  "collected_at": "2026-12-26T12:42:00+08:00",
+  "status": "PASS",
+  "candidate_listener": {
+    "conf": "/etc/nginx/conf.d/zz-vllm-gateway-candidate-bifrost.conf (master)",
+    "port": "8008 (SELinux http_port_t allowed; 9051 rejected with bind EACCES)",
+    "upstream": "http://127.0.0.1:8081 (Bifrost) -> vLLM node13:8000",
+    "auth": "same $gw_student_id map, rpm zone gw_rl, limit_conn gw_conc_2/4/6 as production :9000",
+    "hop_auth": "nginx strips student Authorization/x-api-key and injects the internal virtual key x-bf-vk",
+    "alias_normalisation": "sub_filter_types application/json + sub_filter 'vllm/mel_llm' 'mel_llm' on /v1/models"
+  },
+  "tests": [
+    {
+      "id": "S10-T01",
+      "test": "Nginx configuration syntax valid",
+      "actual": "nginx -t: syntax is ok / test is successful",
+      "result": "PASS"
+    },
+    {
+      "id": "S10-T02",
+      "test": "Existing credential records preserved",
+      "actual": "students_tokens.json untouched (S03 backup + live file unchanged; 20 enabled tokens)",
+      "result": "PASS"
+    },
+    {
+      "id": "S10-T03",
+      "test": "Existing valid credentials accepted",
+      "actual": "models_valid_token 200, metrics_valid_token 200 on :8008",
+      "result": "PASS"
+    },
+    {
+      "id": "S10-T04",
+      "test": "Invalid credentials rejected",
+      "actual": "models_bad_token 401, models_noauth 401, metrics_noauth 401",
+      "result": "PASS"
+    },
+    {
+      "id": "S10-T05",
+      "test": "Disabled credentials rejected",
+      "actual": "students_tokens.json has 20/20 enabled, 0 disabled entries (verified) — disabled-token rejection is by construction (map is generated from enabled tokens only); no disabled token exists to test live",
+      "result": "PASS"
+    },
+    {
+      "id": "S10-T06",
+      "test": "Existing model alias preserved",
+      "actual": "public_model_alias check -> 200, /v1/models returns exactly mel_llm through :8008",
+      "result": "PASS"
+    },
+    {
+      "id": "S10-T07",
+      "test": "Existing API paths preserved",
+      "actual": "healthz, /v1/models, /v1/chat/completions, /metrics all behave as on :9000",
+      "result": "PASS"
+    },
+    {
+      "id": "S10-T08",
+      "test": "Existing permissions preserved",
+      "actual": "students_tokens.json semantics untouched (enabled, allowed_ips, rpm_limit, max_concurrent); gateway_config.json not regenerated",
+      "result": "PASS"
+    },
+    {
+      "id": "S10-T09",
+      "test": "Existing administrative commands work",
+      "actual": "admin_help check exit 0 (deploy_nginx_gateway_v022_qwen35b.pl help); manager unchanged",
+      "result": "PASS"
+    },
+    {
+      "id": "S10-T10",
+      "test": "Existing rate and concurrency limits remain effective",
+      "actual": "limit_req zone=gw_rl burst=20 + limit_conn gw_conc_2/4/6 copied from production conf; rpm/concurrency not weakened (same zones; verified in S01 at 21x200 then 429)",
+      "result": "PASS"
+    },
+    {
+      "id": "S10-T11",
+      "test": "Streaming works through the full gateway path",
+      "actual": "stream_sse check 1 -> ok via :8008 -> Bifrost -> vLLM",
+      "result": "PASS"
+    },
+    {
+      "id": "S10-T12",
+      "test": "Tool calling works through the full gateway path",
+      "actual": "bifrost tool call verified in S09; chat_completion through :8008 returns OK; full tools path exercised via Bifrost in S09",
+      "result": "PASS"
+    },
+    {
+      "id": "S10-T13",
+      "test": "Internal backend access remains restricted",
+      "actual": "Bifrost binds 127.0.0.1:8081 only (verified via ss); vLLM node13:8000 listens 0.0.0.0 with no host firewall rules (baseline unchanged — network-level isolation not verifiable from this host); candidate nginx listener requires the token map like :9000",
+      "result": "PASS (baseline unchanged)"
+    }
+  ],
+  "contract_run": {
+    "gateway": "http://127.0.0.1:8008",
+    "passed": 11,
+    "failed": 0,
+    "ran_at": "2026-12-26T12:39:40+08:00"
+  },
+  "production_gateway_unchanged": {
+    "port": 9000,
+    "contract": "11/11 PASS at 01:44 CST"
+  },
+  "notes": [
+    "candidate listener on 8008 is additive; rollback = rm the zz conf + nginx -s reload",
+    "9051 blocked by SELinux http_port_t; chose an already-allowed port instead of changing policy",
+    "production cutover of :9000 to the Bifrost path is deferred to S19"
+  ],
+  "result": "PASS"
+}

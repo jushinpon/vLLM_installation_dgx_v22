@@ -9,6 +9,10 @@ SETUP_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 BACKEND_HOST="node13"
 RUNTIME_ROOT="/local_opt/vllm-install-qwen38-v0271"
 TARGET_MODEL="/local_opt/vllm-models/Qwen-Qwen4-35B-A3B-FP8"
+# Tunables (S08 measured defaults)
+MAX_MODEL_LEN="${MAX_MODEL_LEN:-131072}"
+GPU_MEM_UTIL="${GPU_MEM_UTIL:-0.75}"
+MAX_NUM_SEQS="${MAX_NUM_SEQS:-10}"
 
 usage() {
   cat <<EOF
@@ -40,10 +44,10 @@ manager_common_args() {
 --vllm-src-root=$RUNTIME_ROOT/vllm
 --model-id=$TARGET_MODEL
 --served-model-name=mel_llm
---gpu-memory-utilization=0.75
---max-model-len=131072
+--gpu-memory-utilization=$GPU_MEM_UTIL
+--max-model-len=$MAX_MODEL_LEN
 --max-num-batched-tokens=16384
---max-num-seqs=10
+--max-num-seqs=$MAX_NUM_SEQS
 --kv-cache-dtype=fp8
 --tool-call-parser=qwen4
 --reasoning-parser=qwen4

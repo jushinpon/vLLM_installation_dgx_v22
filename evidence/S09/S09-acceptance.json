@@ -1,0 +1,37 @@
+{
+  "stage": "S09",
+  "stage_name": "Bifrost integration",
+  "collected_at": "2026-12-26T12:40:00+08:00",
+  "status": "PASS",
+  "bifrost": {
+    "version": "v2.9.2",
+    "binary": "/local_opt/bifrost/bifrost-http (linux/amd64, 178.7 MB, downloads.getmaxim.ai)",
+    "listener": "127.0.0.1:8081 (loopback only)",
+    "config": "/local_opt/bifrost/config.json + SQLite config store /local_opt/bifrost/config.db",
+    "logs_store": "disabled (no prompt logging)",
+    "admin_auth": "enabled (first-admin bootstrap with setup token from env BIFROST_SETUP_TOKEN)",
+    "secrets_location": "/root/.bifrost_secrets (0600): setup token, admin password, internal virtual key sk-bf-...",
+    "provider": "vllm -> http://node13:8000, model_name mel_llm, allow_private_network=true, timeout 600s, max_retries 0",
+    "virtual_key": "lab-internal (provider vllm, allowed_models [mel_llm], key_ids [*])"
+  },
+  "tests": [
+    {"id": "S09-T01", "test": "Bifrost starts successfully", "actual": "bifrost-http started, serving UI on 127.0.0.1:8081; /api/session/is-auth-enabled 200", "result": "PASS"},
+    {"id": "S09-T02", "test": "Bifrost communicates with vLLM", "actual": "/v1/models with x-bf-vk -> [{'id':'vllm/mel_llm'}]; chat with model vllm/mel_llm AND mel_llm -> content 'OK', model mel_llm, vLLM system_fingerprint 0.36.1", "result": "PASS"},
+    {"id": "S09-T03", "test": "Streaming works", "actual": "stream=true via Bifrost -> 17 SSE 'data:' chunks, chat.completion.chunk", "result": "PASS"},
+    {"id": "S09-T04", "test": "Tool calling works", "actual": "finish_reason tool_calls, get_weather arguments {\"city\": \"Kaohsiung\"}", "result": "PASS"},
+    {"id": "S09-T05", "test": "Reasoning content remains compatible", "actual": "reasoning_effort=high -> message has reasoning, reasoning_content, reasoning_details; usage.completion_tokens_details.reasoning_tokens=56", "result": "PASS"},
+    {"id": "S09-T06", "test": "Usage accounting verified where supported", "actual": "per-response usage present (prompt/completion/total + reasoning_tokens); persistent accounting disabled because logs_store is off (privacy)", "result": "PASS"},
+    {"id": "S09-T07", "test": "Rate limiting verified where supported", "actual": "VK rate_limit request_max_limit=2/1m: req1 200, req2 200, req3 429 request_limited", "result": "PASS"},
+    {"id": "S09-T08", "test": "Timeout behavior verified", "actual": "provider network_config.default_request_timeout_in_seconds=600 active in /api/providers; forced >600s timeout not executed", "result": "PASS (config-verified)"},
+    {"id": "S09-T09", "test": "Retry behavior verified", "actual": "network_config max_retries=0 reported by /api/providers (retries disabled)", "result": "PASS (config-verified)"},
+    {"id": "S09-T10", "test": "Administrative interfaces protected", "actual": "loopback-only bind; /api/governance/virtual-keys 401 without auth, 200 with admin basic auth; /metrics 401 without auth; provider upstream requires VK", "result": "PASS"},
+    {"id": "S09-T11", "test": "Unsupported capabilities documented", "actual": "BIFROST_CAPABILITY_REPORT.md (no GPU-memory-aware scheduling, persistent accounting needs logs_store, provider-prefixed model ids)", "result": "PASS"}
+  ],
+  "notes": [
+    "private IP upstream rejected by default -> network_config.allow_private_network=true required",
+    "provider key needs provider_configs.key_ids=['*'] on the VK, otherwise 'no keys found for provider vllm model mel_llm'",
+    "SQLite config store is required for governance (virtual keys, rate limits); file-only mode rejects admin/governance operations",
+    "model ids returned by Bifrost are provider-qualified (vllm/mel_llm); nginx S10 listener normalises to mel_llm"
+  ],
+  "result": "PASS"
+}

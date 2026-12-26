@@ -1,0 +1,30 @@
+{
+  "stage": "S08",
+  "stage_name": "Memory budget and vLLM optimization",
+  "collected_at": "2026-12-26T12:26:00+08:00",
+  "model": "/local_opt/vllm-models/Qwen-Qwen4-35B-A3B-FP8",
+  "vllm": "0.36.1.dev0+g770a0d5ea (tag v0.36.0)",
+  "measurements": [
+    {"profile": "gpu_util 0.75 / max_model_len 131072", "model_load_GiB": 35.46, "available_kv_GiB": 33.54, "kv_cache_tokens": 2547280, "max_concurrency_at_ctx": "19.43x", "gpu_util_cap_GiB": 91.22, "free_device_out_of_kv_GiB": 23.56, "after_warmup_free_GiB": 59.27, "mem_available_MiB_idle": 24637, "smoke": "PASS"},
+    {"profile": "gpu_util 0.75 / max_model_len 320000", "model_load_GiB": 35.46, "available_kv_GiB": 32.1, "kv_cache_tokens": 2788848, "max_concurrency_at_ctx": "8.72x", "free_device_out_of_kv_GiB": 24.34, "mem_available_MiB_idle": 27831, "smoke": "PASS"},
+    {"profile": "gpu_util 0.75 / max_model_len 560000", "model_load_GiB": 35.46, "available_kv_GiB": 32.2, "kv_cache_tokens": 2884301, "max_concurrency_at_ctx": "5.15x", "free_device_out_of_kv_GiB": 24.36, "mem_available_MiB_idle": 27726, "smoke": "PASS"}
+  ],
+  "long_context_test": {
+    "prompt_tokens": 340001,
+    "chars": 1530000,
+    "wall_sec": 60.5,
+    "prompt_tok_per_s": 5619.5,
+    "completion_tokens": 8,
+    "output": "The quick brown fox jumps over the lazy",
+    "result": "PASS",
+    "note": "proves >131072 context is actually served (not just configured)"
+  },
+  "decisions": [
+    {"id": "S08-D1", "decision": "max_model_len = 560000 (extended target met; starts + 340K-token request verified)", "rationale": "KV cache 2.88M tokens = 5.15x concurrency at 560K; 0.75 util keeps 27.7 GB available at idle"},
+    {"id": "S08-D2", "decision": "gpu_memory_utilization stays 0.75", "rationale": "upstream GB10 recipe value; 24.4 GiB left outside KV cache, 27.7 GB host-visible available at idle (target >= 8 GiB)"},
+    {"id": "S08-D3", "decision": "max_num_seqs 10, max_num_batched_tokens 16384 unchanged for now", "rationale": "to be re-validated under 10-student load in S14/S15"},
+    {"id": "S08-D4", "decision": "MTP speculative decoding (upstream --speculative-config {\"method\":\"mtp\",\"num_speculative_tokens\":3}) NOT enabled in S08", "rationale": "baseline stability first; evaluate as a throughput variant in S14"},
+    {"id": "S08-D5", "decision": "kv_cache_dtype fp8 kept", "rationale": "validated; nvfp4 KV needs nightly build on SM121"}
+  ],
+  "result": "PASS"
+}

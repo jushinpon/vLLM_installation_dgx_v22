@@ -6,9 +6,9 @@
   "branch": "v5-stage-gated",
   "base_commit": "abcad20",
   "current_commit": "9b3910b",
-  "current_stage": "S08",
+  "current_stage": "S11",
   "current_ticket": null,
-  "last_update": "2026-12-26T01:50:00+08:00",
+  "last_update": "2026-12-26T12:44:00+08:00",
   "stage_dependencies": {
     "S00": [],
     "S01": [
@@ -172,22 +172,27 @@
       "attempt": 1
     },
     "S08": {
-      "status": "READY",
-      "evidence": null,
-      "attempt": 0
+      "status": "PASS",
+      "evidence": "evidence/S08/S08-acceptance.json",
+      "attempt": 0,
+      "notes": "max_model_len 560000 validated (KV 2.88M tokens, 5.15x at 560K; 340001-token prompt completed 60.5s at 5619.5 tok/s); gpu util 0.75, max_num_seqs 10, kv fp8; MEMORY_BUDGET.md + OOM_PREVENTION.md written"
     },
     "S09": {
-      "status": "PENDING",
-      "evidence": null,
-      "attempt": 0
+      "status": "PASS",
+      "evidence": "evidence/S09/S09-acceptance.json",
+      "notes": "Bifrost v2.9.2 on master 127.0.0.1:8081 (SQLite config store, admin auth on, internal VK); models/chat/streaming/tools/reasoning/usage verified; VK rate limit 429 verified; BIFROST_CAPABILITY_REPORT.md written",
+      "git_commit": "PENDING",
+      "attempt": 1
     },
     "S10": {
-      "status": "PENDING",
-      "evidence": null,
-      "attempt": 0
+      "status": "PASS",
+      "evidence": "evidence/S10/S10-acceptance.json",
+      "notes": "candidate nginx listener :8008 (SELinux http_port_t) -> Bifrost -> vLLM with VK injection + alias sub_filter; contract 11/11 on :8008; production :9000 untouched (11/11)",
+      "git_commit": "PENDING",
+      "attempt": 1
     },
     "S11": {
-      "status": "PENDING",
+      "status": "READY",
       "evidence": null,
       "attempt": 0
     },
@@ -270,7 +275,7 @@
     "Target context length to validate (320K/560K) vs current 131072",
     "Should Bifrost be adopted in place of or in front of the nginx auth map, given permission.json compatibility?"
   ],
-  "next_action": "S08 — measure memory budget of Qwen4 profile at idle/load, evaluate max-model-len 320K/560K feasibility, kv cache and MTP options; then S09 Bifrost evaluation.",
+  "next_action": "S11 — adaptive admission + OOM prevention (bounded queue, token-aware reservation, per-student fairness, cancellation), then S12 supervision (systemd unit + watchdog classification).",
   "production_profile": {
     "served_model": "mel_llm",
     "model": "/local_opt/vllm-models/Qwen-Qwen4-35B-A3B-FP8",
