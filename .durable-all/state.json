@@ -1,7 +1,7 @@
 {
   "task": "V5.0 deployment: S08-S21 (Qwen4-35B-A3B-FP8 live; tune memory, integrate bifrost/nginx/admission/watchdog, benchmark, stress, soak, cutover, docs)",
   "created": "2026-12-26T12:15:00",
-  "updated": "2026-12-26T13:25:32",
+  "updated": "2026-12-26T13:43:17",
   "phases": {
     "s08_memory_budget": {
       "status": "done",
@@ -29,12 +29,12 @@
       "evidence": "evidence/S12/S12-acceptance.json; crash/recovery/cooldown/busy/component tests PASS; contract 11/11 both paths"
     },
     "s13_management": {
-      "status": "active",
+      "status": "done",
       "note": "",
-      "evidence": ""
+      "evidence": "evidence/S13/S13-acceptance.json; 18 verb checks PASS, 3 defects fixed"
     },
     "s14_benchmark": {
-      "status": "pending",
+      "status": "active",
       "note": "",
       "evidence": ""
     },

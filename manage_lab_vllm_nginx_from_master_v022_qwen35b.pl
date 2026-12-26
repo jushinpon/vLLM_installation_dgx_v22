@@ -22,35 +22,35 @@ my %OPT = (
     backend_ssh_user       => 'root',
     backend_bind_host      => '0.0.0.0',
     gateway_port           => 9000,
-    model_id               => '/local_opt/vllm-models/nvidia-Qwen3.8-27B-NVFP4',
+    model_id               => '/local_opt/vllm-models/Qwen-Qwen4-35B-A3B-FP8',
     served_model_name      => 'mel_llm',
     public_model_name      => 'mel_llm',
     backend_model_name     => 'mel_llm',
     install_root           => '/local_opt/vllm-install-qwen38-v0271',
     venv_root              => '/local_opt/vllm-install-qwen38-v0271/.vllm',
     vllm_src_root          => '/local_opt/vllm-install-qwen38-v0271/vllm',
-    gpu_memory_utilization => '0.85',
-    max_model_len          => '131072',
+    gpu_memory_utilization => '0.75',
+    max_model_len          => '560000',
     max_num_batched_tokens => '16384',
     max_num_seqs           => '10',
-    reasoning_parser       => 'qwen3',
-    tool_call_parser       => 'qwen3_xml',
+    reasoning_parser       => 'qwen4',
+    tool_call_parser       => 'qwen4',
     disable_thinking             => 0,
-    default_chat_template_kwargs => '{"enable_thinking": false}',
+    default_chat_template_kwargs => '',
     kv_cache_dtype         => 'fp8',
     device                 => '',
-    language_model_only          => 0,
-    limit_mm_per_prompt          => '{"image":4}',
+    language_model_only          => 1,
+    limit_mm_per_prompt          => '',
     backend_api_key        => '',
     backend_extra_args     => '',
     speculative_config     => '',
     # DFlash2 is validated with the vLLM 0.27.2 installation on node13.
-    speculative_method     => 'dflash',
-    num_speculative_tokens => '7',
-    speculative_model      => '/local_opt/vllm-models/incoai-Qwen3.8-27B-DFlash2',
+    speculative_method     => '',
+    num_speculative_tokens => '',
+    speculative_model      => '',
     draft_sample_method    => '',
-    performance_mode       => 'throughput',
-    optimization_level     => '2',
+    performance_mode       => '',
+    optimization_level     => '',
     smoke_test_after_start => 1,
 
     # gateway config (written to gateway_config.json)
@@ -817,8 +817,8 @@ Backend options (defaults):
   --max-model-len=$OPT{max_model_len}
   --max-num-seqs=$OPT{max_num_seqs}
   --max-num-batched-tokens=$OPT{max_num_batched_tokens}
-  --reasoning-parser=qwen3
-  --tool-call-parser=qwen3_xml
+  --reasoning-parser=qwen4
+  --tool-call-parser=qwen4
   --enable-thinking / --disable-thinking
   --default-chat-template-kwargs='{"enable_thinking": false}'
   --no-language-model-only (enable multimodal)

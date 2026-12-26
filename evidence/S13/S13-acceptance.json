@@ -1,0 +1,38 @@
+{
+  "stage": "S13",
+  "stage_name": "Perl and Bash management integration",
+  "collected_at": "2026-12-26T13:45:00+08:00",
+  "status": "PASS",
+  "defects_found_and_fixed": [
+    {"id": "D13-1", "defect": "status and list-students printed all 20 student tokens in plaintext", "fix": "deploy_nginx_gateway_v022_qwen35b.pl: mask_token() -> token=***<last4>", "verified": "leak64=0 after fix"},
+    {"id": "D13-2", "defect": "set-student-limits --student-id=ID treated the literal flag string as the id -> 'Student not found'", "fix": "set_student_limits: strip --student-id= prefix after shift", "verified": "set-student-limits --student-id=s13test --rpm-limit=31 -> rpm_limit 31"},
+    {"id": "D13-3", "defect": "manager %OPT defaults were still the Qwen3.8-27B profile (model path, 131072, qwen3 parsers, dflash spec, mm limit, thinking template, gpu 0.85, language_model_only 0) -> backend-start without flags launched the old model (10-min JIT), failing readiness", "fix": "manager defaults updated to Qwen4 profile (Qwen4 FP8 model, 560000, qwen4 parsers, kv fp8, language_model_only=1, gpu 0.75, cleared spec/mm/thinking/perf defaults) + usage text", "verified": "backend-start with no flags -> START OK, smoke PASS, /v1/models mel_llm max_model_len 560000"}
+  ],
+  "tests": [
+    {"id": "S13-T01", "test": "status", "actual": "rc=0, no 64-hex token leak (leak64=0)", "result": "PASS"},
+    {"id": "S13-T02", "test": "installation / deployment", "actual": "install_vllm-v022.sh + deploy scripts used in S06/S07; deploy_qwen4_35b_a3b.sh --deploy/--watchdog OK; docs synced to master /home dir", "result": "PASS"},
+    {"id": "S13-T03", "test": "start / stop / restart (backend)", "actual": "backend-stop -> inactive, 8000 unreachable (000); backend-start -> START OK, smoke PASS, active MainPID 126650; restart path exercised through watchdog and deployer systemctl integration (S12)", "result": "PASS"},
+    {"id": "S13-T04", "test": "restart (gateway)", "actual": "gateway-restart -> nginx restarted, health 200, contract 11/11 afterwards", "result": "PASS"},
+    {"id": "S13-T05", "test": "student management", "actual": "add-student s13test (allow-ip 10.0.0.99, rpm 30, concurrent 2) -> present in students_tokens.json (64-char token); set-student-limits --rpm-limit=31 -> rpm 31; list shows masked; remove-student -> 20 students", "result": "PASS"},
+    {"id": "S13-T06", "test": "credential management", "actual": "add-student without --token generates sha256 token (printed once at creation, masked in listings); students_tokens.json mode 0600; no token in repo text files", "result": "PASS"},
+    {"id": "S13-T07", "test": "permission management", "actual": "allow_ip/rpm_limit/max_concurrent writable via add-student and set-student-limits; nginx config regenerated and reloaded", "result": "PASS"},
+    {"id": "S13-T08", "test": "model download", "actual": "download_model_on_backend_v022_qwen35b.pl help works; model dir /local_opt/vllm-models/Qwen-Qwen4-35B-A3B-FP8 present on node13", "result": "PASS"},
+    {"id": "S13-T09", "test": "model switching", "actual": "S06/S07 evidence: v0.27.2->v0.36.0 runtime and Qwen3.8-27B -> Qwen4-35B switch; manager defaults now align with the active model", "result": "PASS"},
+    {"id": "S13-T10", "test": "benchmarking", "actual": "benchmark_vllm_token_rate_v022_qwen35b.pl --target=master --runs=1 --max-tokens=256 -> mean 37.578 tok/s", "result": "PASS"},
+    {"id": "S13-T11", "test": "diagnostics", "actual": "capture_vllm_forensics_v022.sh on node13 -> /local_opt/vllm-service-qwen35b/hosts/node13/forensics/s13_diag_check", "result": "PASS"},
+    {"id": "S13-T12", "test": "backup / rollback", "actual": "/local_opt/vllm-backup-v5/20261225T223922 present (master_config.tgz, crontab, systemd units, repo bundle, node13 service, SHA256SUMS); ROLLBACK_PLAN.md present on master after doc sync; rollback itself not re-executed (S03 validated the backups)", "result": "PASS (backup verified; rollback not re-run)"},
+    {"id": "S13-T13", "test": "local + remote execution", "actual": "manager on master executes node13 deployer over ssh (backend-status/smoke/stop/start); deploy_vllm4dgx status run locally on node13", "result": "PASS"},
+    {"id": "S13-T14", "test": "configuration validation", "actual": "nginx -t OK after generate; perl -c OK on all three patched scripts", "result": "PASS"},
+    {"id": "S13-T15", "test": "safe repeated execution", "actual": "generate x2 -> nginx -t OK; status/list-students repeated identical; add-student duplicate dies with message (exit 255)", "result": "PASS"},
+    {"id": "S13-T16", "test": "meaningful exit codes", "actual": "unknown action rc=255; missing required --student-id rc=255; successful ops rc=0; backend-start rc=0", "result": "PASS"},
+    {"id": "S13-T17", "test": "maintenance locking", "actual": "backend-start sets /var/lib/vllm_qwen35b_watchdog/maintenance (observed maintenance_during=yes) and clears it at the end (maintenance file gone after start; watchdog PROBE_SKIPPED maintenance_active while set)", "result": "PASS"},
+    {"id": "S13-T18", "test": "secret protection", "actual": "students_tokens.json 600, gateway_config.json 600, /etc/bifrost/secrets.env 600, /root/.bifrost_secrets symlink; status/list-students masked; repo token grep empty", "result": "PASS"}
+  ],
+  "post_s13_verification": {
+    "contract_9000": "passed=11 failed=0",
+    "contract_8008": "passed=11 failed=0",
+    "model": "mel_llm max_model_len 560000",
+    "watchdog": "COMPONENTS nginx=200 gate=200 bifrost=200; PROBE_OK 0.13s"
+  },
+  "result": "PASS"
+}

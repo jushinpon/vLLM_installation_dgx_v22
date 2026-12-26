@@ -366,7 +366,8 @@ sub remove_student {
 }
 
 sub set_student_limits {
-    my $sid = shift @ARGV;
+    my $sid = shift @ARGV || '';
+    $sid = $1 if $sid =~ /^--student-id=(.+)$/;
     my %opts;
     for (@ARGV) {
         if (/^--student-id=(.+)$/)     { $sid = $1 }
@@ -396,6 +397,13 @@ sub set_student_limits {
     print "Updated limits for: $sid\n";
 }
 
+sub mask_token {
+    my ($t) = @_;
+    return '-' unless defined $t && length $t;
+    return '***' if length($t) <= 8;
+    return '***' . substr($t, -4);
+}
+
 sub list_students {
     my $students = read_students();
     unless (keys %$students) {
@@ -406,7 +414,7 @@ sub list_students {
         my $s = $students->{$sid};
         printf "  %-20s token=%s  ip=%s  rpm=%s  concurrent=%s\n",
             $sid,
-            $s->{token} // '-',
+            mask_token($s->{token}),
             $s->{allow_ip} || '(any)',
             $s->{rpm_limit} || 'default',
             $s->{max_concurrent} || 'default';

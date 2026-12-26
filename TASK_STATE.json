@@ -6,9 +6,9 @@
   "branch": "v5-stage-gated",
   "base_commit": "abcad20",
   "current_commit": "9b3910b",
-  "current_stage": "S13",
+  "current_stage": "S14",
   "current_ticket": null,
-  "last_update": "2026-12-26T13:32:00+08:00",
+  "last_update": "2026-12-26T13:47:00+08:00",
   "stage_dependencies": {
     "S00": [],
     "S01": [
@@ -206,12 +206,14 @@
       "attempt": 1
     },
     "S13": {
-      "status": "READY",
-      "evidence": null,
-      "attempt": 0
+      "status": "PASS",
+      "evidence": "evidence/S13/S13-acceptance.json",
+      "notes": "management verbs validated; fixed 3 defects: token leak in status/list-students (mask ***last4), set-student-limits --student-id= parsing, manager defaults updated to Qwen4 profile (was launching old Qwen3 model). backend stop/start with defaults OK; maintenance marker observed during start and cleared; gateway restart; benchmark 37.58 tok/s; secrets perms 600; docs synced; contract 11/11 both paths. See MANAGEMENT.md",
+      "git_commit": "PENDING",
+      "attempt": 1
     },
     "S14": {
-      "status": "PENDING",
+      "status": "READY",
       "evidence": null,
       "attempt": 0
     },
@@ -279,7 +281,7 @@
     "Target context length to validate (320K/560K) vs current 131072",
     "Should Bifrost be adopted in place of or in front of the nginx auth map, given permission.json compatibility?"
   ],
-  "next_action": "S13 - Perl/Bash management integration: verify show/status/stop/restart/start/install/student/credential/permission/model download/benchmark/diagnostics/backup/rollback verbs, status must not print tokens, topology overridable, safe repeat execution, exit codes; tests + docs.",
+  "next_action": "S14 - comprehensive performance benchmarking: single-user, concurrency sweep, long-context, thinking on/off, and evaluate MTP/max_num_seqs variants; record CSV + summary.",
   "production_profile": {
     "served_model": "mel_llm",
     "model": "/local_opt/vllm-models/Qwen-Qwen4-35B-A3B-FP8",
