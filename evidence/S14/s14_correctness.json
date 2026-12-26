@@ -1,0 +1,28 @@
+{
+ "cases": [
+  {
+   "case": "17*23",
+   "http": 200,
+   "ok": true,
+   "excerpt": "391"
+  },
+  {
+   "case": "capital",
+   "http": 200,
+   "ok": true,
+   "excerpt": "Paris"
+  },
+  {
+   "case": "code",
+   "http": 200,
+   "ok": true,
+   "excerpt": "def sum_sq(n):\n    return n * (n + 1) * (2 * n + 1) // 6"
+  },
+  {
+   "case": "science",
+   "http": 200,
+   "ok": true,
+   "excerpt": "The Second Law of Thermodynamics states that the total entropy of an isolated system can never decrease over time\u2014it eit"
+  }
+ ]
+}

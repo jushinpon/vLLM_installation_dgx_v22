@@ -1,0 +1,36 @@
+{
+  "stage": "S14",
+  "stage_name": "Comprehensive performance benchmarking",
+  "collected_at": "2026-12-26T14:10:00+08:00",
+  "status": "PASS",
+  "harness": "scripts/s14_benchmark.py on master (python3.6), streaming SSE through http://127.0.0.1:9000 with synthetic students s14c1..10 (created for the run, removed after; 20 real students unchanged)",
+  "raw_data": "evidence/S14/s14_results.jsonl (54 records), evidence/S14/s14_correctness.json",
+  "report": "TOKENS_PER_SECOND_REPORT.md",
+  "measurements": {
+    "single_user_out_tok_s": {"think_off": 37.186, "think_on": 36.946},
+    "concurrency_sweep": [
+      {"c": 1, "aggregate_tok_s": 37.186, "per_user_tok_s": 37.197, "ttft_p50": 0.108, "ttft_p95": 0.110, "ttft_p99": 0.110, "itl_p95": 0.026, "total_p95": 3.446, "success_rate": 1.0},
+      {"c": 2, "aggregate_tok_s": 70.534, "per_user_tok_s": 35.296, "ttft_p50": 0.120, "ttft_p95": 0.125, "ttft_p99": 0.126, "itl_p95": 0.028, "total_p95": 3.635, "success_rate": 1.0},
+      {"c": 4, "aggregate_tok_s": 102.119, "per_user_tok_s": 25.570, "ttft_p50": 0.220, "ttft_p95": 0.235, "ttft_p99": 0.235, "itl_p95": 0.038, "total_p95": 5.017, "success_rate": 1.0},
+      {"c": 10, "aggregate_tok_s": 202.600, "per_user_tok_s": 20.567, "ttft_p50": 0.450, "ttft_p95": 0.650, "ttft_p99": 0.655, "itl_p95": 0.051, "total_p95": 6.645, "success_rate": 1.0}
+    ],
+    "prompt_throughput": {"p50_tok_s_c1": 663.7, "p50_tok_s_c10": 159.9, "long_110033_tokens_prompt_tok_s": 6358.2, "long_340001_tokens_s08_prompt_tok_s": 5619.5},
+    "gateway_overhead": {"gateway_ttft_p50": 0.0866, "direct_ttft_p50": 0.0868, "gateway_total_p50": 0.1129, "direct_total_p50": 0.1137},
+    "queue_wait": "production path :9000 has no admission queue (vLLM scheduling only); TTFT c=10 p95 0.65s; candidate gate path tested in S15",
+    "memory": {"mem_available_MiB_min_during_load": 29658, "idle_MiB": 27726},
+    "kv_cache": {"usage_during_4x400tok": 0.0167, "usage_after": 0.0, "capacity_tokens": 2912401},
+    "oom_count": {"vllm_log_oom_patterns": 0, "dmesg_oom_kill": 0, "journal_kernel_12h_oom_kill": 0},
+    "success_rate": {"all_phases": 1.0, "failed_requests": 0},
+    "research_correctness": {"17*23": "391", "capital_france": "Paris", "sum_sq_code": "def sum_sq(n): return n*(n+1)*(2*n+1)//6", "second_law": "entropy statement", "passed": "4/4"}
+  },
+  "configuration_comparison": [
+    {"config": "thinking off vs on (single user)", "result": "37.19 vs 36.95 tok/s", "decision": "no default change; clients control via reasoning_effort"},
+    {"config": "max-model-len 131072 / 320000 / 560000 (S08)", "result": "KV 2.55M / 2.79M / 2.88M tokens; all start and pass smoke; 340K-token request served at 560000", "decision": "560000 kept"},
+    {"config": "gateway vs direct", "result": "no observable overhead (<1 ms)", "decision": "gateway kept"},
+    {"config": "gpu-memory-utilization 0.75", "result": "29.7 GiB available during load; KV 1.7%", "decision": "keep 0.75"},
+    {"config": "MTP speculative decoding", "result": "not measured: deployer supports dflash/qwen3_*_mtp only; Qwen4 needs its own MTP checkpoint path; 202 tok/s aggregate headroom makes it non-essential", "decision": "not adopted in S14; documented future work"},
+    {"config": "max_num_seqs 10", "result": "10 concurrent streams accepted; aggregate 202 tok/s; zero rejects", "decision": "keep 10"}
+  ],
+  "final_configuration_justified": "--gpu-memory-utilization 0.75 --max-model-len 560000 --max-num-seqs 10 --max-num-batched-tokens 16384 --kv-cache-dtype fp8 --language-model-only --moe-backend triton --reasoning-parser qwen4 --tool-call-parser qwen4",
+  "result": "PASS"
+}

@@ -6,9 +6,9 @@
   "branch": "v5-stage-gated",
   "base_commit": "abcad20",
   "current_commit": "9b3910b",
-  "current_stage": "S14",
+  "current_stage": "S15",
   "current_ticket": null,
-  "last_update": "2026-12-26T13:47:00+08:00",
+  "last_update": "2026-12-26T14:12:00+08:00",
   "stage_dependencies": {
     "S00": [],
     "S01": [
@@ -213,12 +213,14 @@
       "attempt": 1
     },
     "S14": {
-      "status": "READY",
-      "evidence": null,
-      "attempt": 0
+      "status": "PASS",
+      "evidence": "evidence/S14/S14-acceptance.json",
+      "notes": "single 37.19 tok/s; c=2/4/10 aggregate 70.5/102.1/202.6 tok/s, per-user 35.3/25.6/20.6; TTFT p95 <=0.65s; ITL p95 51ms; gateway overhead <1ms; long 110K prompt 6358 tok/s; mem avail min 29.7GB; KV 1.7% during load; 0 OOM; success 1.0; correctness 4/4. TOKENS_PER_SECOND_REPORT.md written; MTP not adopted (documented)",
+      "git_commit": "PENDING",
+      "attempt": 1
     },
     "S15": {
-      "status": "PENDING",
+      "status": "READY",
       "evidence": null,
       "attempt": 0
     },
@@ -281,7 +283,7 @@
     "Target context length to validate (320K/560K) vs current 131072",
     "Should Bifrost be adopted in place of or in front of the nginx auth map, given permission.json compatibility?"
   ],
-  "next_action": "S14 - comprehensive performance benchmarking: single-user, concurrency sweep, long-context, thinking on/off, and evaluate MTP/max_num_seqs variants; record CSV + summary.",
+  "next_action": "S15 - ten-student stress via candidate path (:8008 -> gate -> Bifrost -> vLLM): mixed workloads, bursts 20/40, cancellation, fairness, queue/no-starvation, success>=99%, zero OOM/restart; write STRESS_TEST_REPORT.md",
   "production_profile": {
     "served_model": "mel_llm",
     "model": "/local_opt/vllm-models/Qwen-Qwen4-35B-A3B-FP8",
