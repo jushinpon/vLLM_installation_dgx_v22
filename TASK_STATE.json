@@ -230,7 +230,7 @@
       "status": "RUNNING",
       "evidence": null,
       "attempt": 1,
-      "notes": "soak started 2026-12-26T14:08+08:00 as systemd vllm-soak.service on master (24.1h -> complete_24h flag when elapsed>=24h)"
+      "notes": "soak started 2026-12-26T13:55:30+08:00 as systemd vllm-soak.service on master (SOAK_HOURS=24.1; complete_24h flag when elapsed>=24h -> ~2026-12-27T14:00+08:00); samples /root/soak_samples.jsonl, status /root/soak_status.json; soak student s16soak (remove at completion)"
     },
     "S17": {
       "status": "PENDING",
