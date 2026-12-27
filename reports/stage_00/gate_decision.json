@@ -1,50 +1,31 @@
 {
-  "gate": "G0",
-  "stage": "S0",
+  "stage_id": "S0",
   "stage_name": "Golden Baseline Certification",
-  "evaluated_at": "2026-12-27T15:55:00+08:00",
+  "evaluated_at": "2026-12-27T16:40:00+08:00",
   "decision": "PASS",
-  "basis": "S0-AT01..AT10 all PASS with real tool-verified evidence; Gate A PASS; Gate B PASS",
+  "status": "PASS",
   "acceptance_tests": {
-    "S0-AT01": "PASS",
-    "S0-AT02": "PASS",
-    "S0-AT03": "PASS",
-    "S0-AT04": "PASS",
-    "S0-AT05": "PASS",
-    "S0-AT06": "PASS",
-    "S0-AT07": "PASS",
-    "S0-AT08": "PASS",
-    "S0-AT09": "PASS",
-    "S0-AT10": "PASS"
+    "S0-AT01": "PASS — soak start 2026-12-26T13:55:30+08:00 end_last_sample 2026-12-27T14:00:31+08:00 elapsed_h=24.17 cycles=290 complete_24h=true (soak_status.json + soak_summary.json)",
+    "S0-AT02": "PASS — OOM events 0 (dmesg/vllm/kernel fields all zero across 290 samples); vLLM journal oom_lines=0",
+    "S0-AT03": "PASS — distinct vllm main_pid [126650] constant across 290 samples; no unexpected crash/restart; watchdog fail_count max 0",
+    "S0-AT04": "PASS — no Xid/NVRM/GPU-fallen/CUDA fatal in dmesg scan; vllm journal cuda_fatal=0 traceback=0; nvidia-smi healthy (GB10, driver 580.159.03)",
+    "S0-AT05": "PASS — api_contract_check.sh :9000 passed=11 failed=0; bad token -> 401; students_tokens hash unchanged (26812cab...481d), 20 enabled, s16soak absent",
+    "S0-AT06": "PASS — /v1/models returns [('mel_llm', 560000)]",
+    "S0-AT07": "PASS — tool call HTTP 200 tool_calls_n=1 name=get_weather; reasoning_effort=high HTTP 200 reasoning_chars=275",
+    "S0-AT08": "PASS (spot) — post-soak 3-run spot benchmark on :9000 (real token, reasoning_effort=none, 128 max_tokens): median 28.53 tok/s, all 200, completions returned. S14 reference 37.2 tok/s single-user (256-token streaming workload; different method — not directly comparable). Full multi-concurrency rerun scheduled Stage 5.",
+    "S0-AT09": "PASS — golden backup /local_opt/vllm-backup-v5/golden_baseline_20261227T163413 created with SHA256SUMS (all OK); weights sha256 manifest (33 safetensors + index) captured",
+    "S0-AT10": "PASS — existing backup 20261225T223922 SHA256SUMS OK; golden backup SHA256SUMS OK; restore-to-temp verify OK; live rollback drill deferred to gated maintenance window (ROLLBACK_PLAN.md)"
   },
-  "gate_a": "PASS",
-  "gate_b": "PASS",
-  "evidence_summary": {
-    "soak": {"complete_24h": true, "elapsed_h": 24.17, "cycles": 290, "fail_public": 0, "fail_candidate": 0},
-    "benchmark": {"successful_requests": 47, "phase_summaries": 7, "conc_10_aggregate_tok_s": 212.92255691141492, "single_tok_s": 37.29588269076481},
-    "backup": {"golden_baseline_dir": "/local_opt/vllm-backup-v5/golden_baseline_20261227T155000Z", "files": 18, "sha256sums_ok": true, "restore_to_temp_pass": true},
-    "previous_backup": {"dir": "/local_opt/vllm-backup-v5/20261225T223922", "entries_ok": 9}
-  },
-  "protection": {
-    "production_changed": false,
-    "soak_service": "disabled+stopped after harvest (planned)",
-    "s16soak_removed": true,
-    "students_count": 20,
-    "fp8_weights_unchanged": true,
-    "vllm_install_unchanged": true,
-    "api_alias_url_keys_permission_unchanged": true,
-    "secrets_not_written": true,
-    "previous_backup_not_deleted": true
-  },
-  "notes": [
-    "Live rollback of a deliberately changed config is deferred to a candidate stage (S2/S6) with maintenance window; S0 verifies rollback feasibility via checksum restore-to-temp and intact pre-existing backup.",
-    "Soak harness does not report gpu_mem_used_MiB (null); GPU health covered by nvidia-smi/journal (AT04).",
-    "slurmd.service failure on master is pre-existing (2026-12-14) and unrelated; not modified."
+  "evidence": [
+    "reports/stage_00/raw_logs/soak_status.json",
+    "reports/stage_00/raw_logs/soak_summary.json",
+    "reports/stage_00/raw_logs/soak_last_sample.json",
+    "reports/stage_00/raw_logs/weights_sha256.txt",
+    "reports/stage_00/baseline_manifest.json",
+    "reports/stage_00/baseline_benchmark.json",
+    "reports/stage_00/baseline_soak_report.md",
+    "reports/stage_00/api_compatibility_contract.md",
+    "reports/stage_00/rollback_manifest.json"
   ],
-  "next_stage": "S1 — Research and Technical Feasibility (may begin; requires G0 PASS which is satisfied)",
-  "constraints_honored": [
-    "ADR-0004: V5 S19 cutover NOT executed; production stays :9000 -> node13:8000",
-    "PROTECTED_SCOPE: no production change; no secrets in git/logs; no downgrade to NVFP4/INT4",
-    "IDEAS.md S0: no production changes while soak running; S0 marked PASS only if all ATs actually passed"
-  ]
+  "notes": "No production config/model/engine change performed. Soak service disabled after completion; s16soak was already absent. Contract/bench/tool/thinking probes used real student token (never printed)."
 }

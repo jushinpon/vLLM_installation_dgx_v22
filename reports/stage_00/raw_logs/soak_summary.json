@@ -1,0 +1,31 @@
+{
+  "cycles": 290,
+  "start": "2026-12-26 13:55:30",
+  "end_last_sample": "2026-12-27T14:00:31+0800",
+  "elapsed_h": 24.17,
+  "complete_24h": true,
+  "fail_public": 0,
+  "fail_candidate": 0,
+  "health_public_ok": 290,
+  "health_public_bad": 0,
+  "health_candidate_ok": 290,
+  "health_candidate_bad": 0,
+  "bifrost_health_ok": 290,
+  "gate_state_ok": 290,
+  "chat_public_n": 290,
+  "chat_public_200": 290,
+  "chat_public_bad": 0,
+  "chat_candidate_n": 97,
+  "chat_candidate_200": 97,
+  "chat_candidate_bad": 0,
+  "oom_events": 0,
+  "distinct_vllm_main_pids": [
+    126650
+  ],
+  "mem_available_MiB_min": 27709,
+  "mem_available_MiB_max": 28142,
+  "kv_cache_usage_perc_max": 0.19846796657381616,
+  "gpu_mem_used_MiB_max": null,
+  "wd_fail_count_max": 0,
+  "watchdog_restart_count_field": null
+}
