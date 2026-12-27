@@ -1,0 +1,20 @@
+{
+  "stage_id": "S2",
+  "stage_name": "Stable vLLM FP8 Optimization",
+  "evaluated_at": "2026-12-27T17:25:00+08:00",
+  "decision": "BLOCKED",
+  "status": "BLOCKED",
+  "acceptance_tests": {
+    "S2-AT01": "PASS_BY_DESIGN — all candidates keep Qwen/Qwen4-35B-A3B-FP8 (same path/sha256 manifest).",
+    "S2-AT02": "BLOCKED — no live candidate runtime (single GB10, prod occupies 93Gi/121Gi).",
+    "S2-AT03": "BLOCKED — no candidate runtime.",
+    "S2-AT04": "BLOCKED — no candidate runtime.",
+    "S2-AT05": "BLOCKED — no candidate runtime.",
+    "S2-AT06": "BLOCKED — no candidate runtime.",
+    "S2-AT07": "BLOCKED — no candidate runtime.",
+    "S2-AT08": "BLOCKED — 12h candidate soak requires live candidate.",
+    "S2-AT09": "BLOCKED — rollback test of candidate not executed (no candidate deployed)."
+  },
+  "evidence": ["reports/stage_02/stage_plan.md","reports/stage_02/stage_report.md","configs/vllm_fp8/CANDIDATES.md","scripts/benchmark/bench_matrix.py"],
+  "notes": "Constraint is hardware/memory + no-maintenance-window (P0). Prep complete; runtime validation deferred to authorized maintenance window."
+}

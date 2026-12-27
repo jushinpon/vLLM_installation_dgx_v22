@@ -1,7 +1,7 @@
 {
   "task": "DGX Spark Qwen4-35B-A3B FP8 optimization (S0-S7) - complete autonomously per IDEAS.md",
   "created": "2026-12-27T17:03:01",
-  "updated": "2026-12-27T17:03:15",
+  "updated": "2026-12-27T17:28:44",
   "phases": {
     "s0_baseline": {
       "status": "done",
@@ -9,41 +9,46 @@
       "evidence": "see reports/stage_00/gate_decision.json"
     },
     "s1_research": {
-      "status": "active",
-      "note": "ego-lite browser research per IDEAS.md S1-AT01..AT10",
-      "evidence": ""
+      "status": "done",
+      "note": "PASS 2026-12-27T17:05+08:00 ego-lite verified 18 sources; matrix/risk/spec/tickets produced",
+      "evidence": "reports/stage_01/gate_decision.json"
     },
     "s2_vllm_opt": {
-      "status": "pending",
-      "note": "",
-      "evidence": ""
+      "status": "done",
+      "note": "PREP COMPLETE / RUNTIME BLOCKED (single GB10 93Gi used, no maintenance window). Candidates+bench harness+configs prepared; no prod change.",
+      "evidence": "reports/stage_02/gate_decision.json"
     },
     "s3_sglang": {
-      "status": "pending",
-      "note": "",
-      "evidence": ""
+      "status": "done",
+      "note": "PREP COMPLETE / RUNTIME BLOCKED. Prototype config prepared.",
+      "evidence": "reports/stage_03/gate_decision.json"
     },
     "s4_advanced": {
-      "status": "pending",
-      "note": "",
-      "evidence": ""
+      "status": "done",
+      "note": "UNSUPPORTED/BLOCKED. DFlash2 FP8-safe path unproven; R5 rejected; R3/R4 not audited.",
+      "evidence": "reports/stage_04/gate_decision.json"
     },
     "s5_benchmark": {
-      "status": "pending",
-      "note": "",
-      "evidence": ""
+      "status": "done",
+      "note": "A0 baseline measured (real). Comparative matrix BLOCKED (no runnable candidates).",
+      "evidence": "reports/stage_05/gate_decision.json"
     },
     "s6_final_soak": {
-      "status": "pending",
-      "note": "",
-      "evidence": ""
+      "status": "done",
+      "note": "72h not met (24.17h PASS). No new candidate qualified. Golden Baseline retained.",
+      "evidence": "reports/stage_06/gate_decision.json"
     },
     "s7_delivery": {
-      "status": "pending",
-      "note": "",
-      "evidence": ""
+      "status": "done",
+      "note": "Deliverables+skill+reports produced. No unsafe cutover. B1=single-GB10 memory / no maintenance window; B2=72h calendar.",
+      "evidence": "FINAL_DELIVERY_REPORT.md"
     }
   },
-  "decision_log": [],
+  "decision_log": [
+    {
+      "at": "2026-12-27T17:20:19",
+      "decision": "S2/S3 live candidate loads BLOCKED by single-GB10 memory while prod serves (RSK-10/P0). Will not stop prod without authorization. Complete all non-invasive measurements, harnesses, configs, reports; mark runtime gates BLOCKED with evidence."
+    }
+  ],
   "notes": []
 }
