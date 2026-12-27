@@ -13,6 +13,8 @@
 5. `TASK_STATE.json` — durable execution state
 6. `HANDOVER.md` (if present) — where the previous agent stopped
 7. Relevant stage specification and evidence under `evidence/`
+8. FP8 optimization work (current line): `HANDOFF_FP8.md`, `FP8_TASK_STATE.json`,
+   `DECISIONS.md`, `FINAL_SETTINGS_REPORT.md` — read before touching node13.
 
 Do not modify infrastructure before reading the permanent standards.
 Reuse and improve existing working functionality; this is a brownfield repo.
@@ -31,6 +33,49 @@ Reuse and improve existing working functionality; this is a brownfield repo.
   state `/var/lib/vllm_qwen35b_watchdog/`.
 - Management framework: Perl + Bash in `/home/vLLM_installation_dgx_v22`.
   Do not rewrite Perl into another language; do not rename working scripts.
+
+## Current production profile (since 2026-12-28, owner-approved)
+
+- Backend model: `Qwen/Qwen4-35B-A3B-FP8` at `/local_opt/vllm-models/Qwen-Qwen4-35B-A3B-FP8`;
+  FP8 stays (no NVFP4/INT4 unless the owner approves a precision change).
+- vLLM `0.36.1.dev0+g770a0d5ea` under `/local_opt/vllm-install-qwen38-v0271` (original runtime root).
+- **A2 profile** (owner chose after live A/B on GB10):
+  `--spec-method qwen4_exp_mtp --spec-tokens 1` (Qwen4 native MTP speculative decoding).
+  Measured: single-user decode 51.7 tok/s vs 38.25 baseline (+35%); 3 x 2h soak, 0 failures;
+  probes PASS; concurrency aggregate noisy (no claim).
+- `--max-model-len 320000` (owner 2026-12-28; native model max 1,048,576; KV pool 2,336,568 tokens,
+  max concurrency 7.30x at 320K). `--gpu-memory-utilization 0.75`, `--max-num-seqs 10`,
+  `--max-num-batched-tokens 16384`, `--kv-cache-dtype fp8`, prefix caching + chunked prefill,
+  `--moe-backend triton`, `--tool-call-parser qwen4`, `--reasoning-parser qwen4`, `--language-model-only`.
+- **Deploy only through the repo pipeline** — do NOT hand-edit the node13 launcher:
+  on master `cd /home/vLLM_installation_dgx_v22 && bash deploy_qwen4_35b_a3b.sh --all`
+  (defaults: `MAX_MODEL_LEN=320000`, `SPEC_METHOD=qwen4_exp_mtp`, `SPEC_TOKENS=1`).
+  It rewrites `/local_opt/vllm-service-qwen35b/bin/launch_vllm_v022_qwen35b_node13.sh`, restarts
+  `vllm-mel.service`, smoke-tests, and reinstalls the watchdog with matching restart args.
+  Repo files must stay byte-identical to `/home/vLLM_installation_dgx_v22` (compare sha256).
+- `deploy_vllm4dgx_v022_qwen35b.pl` allowlist must include `qwen4_exp_mtp`; without it a redeploy or
+  a watchdog auto-restart dies or reverts to the A0 (no-MTP) profile.
+- Single LLM at a time: GB10 unified memory fits one model only. Stop `vllm-mel.service` before any
+  candidate A/B and keep the watchdog quiet with `/var/lib/vllm_qwen35b_watchdog/maintenance`
+  (write `date +%s`, max age 1500 s).
+- Rollback to A0: A0 launcher backup `/local_opt/vllm-backup-v5/pre_a2_20261228T011151/`;
+  repo backups `/root/codex_backups_a2_320k_20261228/` (pre-320K repo) and
+  `/root/codex_backups_vllm_watchdog/20261228_014455` (pre-A2 watchdog). Restore the file(s),
+  `systemctl restart vllm-mel.service`, verify `GW=http://127.0.0.1:9000 bash /root/api_contract_check.sh`
+  → `passed=11 failed=0`, then run `scripts/benchmark/probes.py http://node13:8000`.
+
+## FP8 optimization project state (2026-12-27/28)
+
+- Brief/plan `IDEAS.md`; state `FP8_TASK_STATE.json`; decisions `DECISIONS.md`;
+  stage reports `reports/stage_00..07/`; settings report `FINAL_SETTINGS_REPORT.md`;
+  benchmark table `BENCHMARK_COMPARISON.md`; handoff `HANDOFF_FP8.md`.
+- Configs: `configs/vllm_fp8/candidates/` (A2/A3/A4 variants) and `configs/vllm_fp8/production/`
+  (deployed launcher). Harness: `scripts/benchmark/{bench_candidate.py,probes.py}`,
+  `scripts/monitoring/soak_candidate.py`, `scripts/deployment/{s2_sweep.sh,s2_r2.sh,apply_a2_prod.sh}`.
+- Stage status: S0 PASS; S1 PASS; S2 PASS (quality = probe-level only, concurrency aggregate noisy);
+  S3 SGLang not run; S4 advanced kernels not run / unsupported; S5 PARTIAL (vLLM A0/A2/A3/A4 only);
+  S6 open items: longer soak on A2, cross-tenant leak test, live rollback drill, full quality regression;
+  S7 = A2 + 320K deployed 2026-12-28 01:44 CST.
 
 ## Hard rules
 
