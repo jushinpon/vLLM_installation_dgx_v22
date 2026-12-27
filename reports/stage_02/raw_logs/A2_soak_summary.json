@@ -1,0 +1,12 @@
+{
+  "base": "http://node13:8011",
+  "samples": 120,
+  "duration_h_target": 2.0,
+  "first_ts": "2026-12-27T18:22:14+0800",
+  "last_ts": "2026-12-27T20:21:36+0800",
+  "health_bad": 0,
+  "chat_bad": 0,
+  "chat_ok_content": 120,
+  "chat_t_max": 0.11,
+  "kv_max": 0.0
+}

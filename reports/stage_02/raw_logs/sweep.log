@@ -1,0 +1,37 @@
+[2026-12-27 18:20:53] === sweep start; waiting A2 soak (ends ~20:17) ===
+[2026-12-27 20:22:24] SOAK_DONE A2_soak_summary.json
+[2026-12-27 20:22:24] A2 soak summary: {  "base": "http://node13:8011",  "samples": 120,  "duration_h_target": 2.0,  "first_ts": "2026-12-27T18:22:14+0800",  "last_ts": "2026-12-27T20:21:36+0800",  "health_bad": 0,  "chat_bad": 0,  "chat_ok_content": 120,  "chat_t_max": 0.11,  "kv_max": 0.0}
+[2026-12-27 20:22:24] stopping A2 candidate
+signal TERM pgid=410186
+GPU_FREE after 4s
+[2026-12-27 20:22:30] starting vllm-mel.service (A0 baseline)
+[2026-12-27 20:23:45] READY port=8000 after 75s
+[2026-12-27 20:23:51] PROBES A0 rc=0 PROBES PASS
+[2026-12-27 20:25:07] BENCH A0 rc=0 single_c1 ok=5 agg=37.3 p95=0.115 | conc_4 ok=8 agg=91.4 p95=0.173 | conc_10 ok=20 agg=240.1 p95=0.289 | long_context ok=1 agg=0 p95=0
+no api_server found
+GPU_FREE after 1s
+[2026-12-27 20:25:14] starting A3 (MTP spec-tokens=2) on 8011
+STARTED spec=2 port=8011 pgid=414958
+[2026-12-27 20:26:46] READY port=8011 after 90s
+[2026-12-27 20:26:50] PROBES A3 rc=0 PROBES PASS
+[2026-12-27 20:27:58] BENCH A3 rc=0 single_c1 ok=5 agg=48.7 p95=0.135 | conc_4 ok=8 agg=106.3 p95=1.191 | conc_10 ok=20 agg=236.7 p95=0.306 | long_context ok=1 agg=0 p95=0
+[2026-12-27 20:27:58] SOAK_STARTED A3 pid=1432263
+[2026-12-27 22:27:59] SOAK_DONE A3_soak_summary.json
+[2026-12-27 22:27:59] A3 soak summary: {  "base": "http://node13:8011",  "samples": 120,  "duration_h_target": 2.0,  "first_ts": "2026-12-27T20:27:58+0800",  "last_ts": "2026-12-27T22:27:21+0800",  "health_bad": 0,  "chat_bad": 0,  "chat_ok_content": 120,  "chat_t_max": 0.12,  "kv_max": 0.0}
+signal TERM pgid=414958
+GPU_FREE after 5s
+[2026-12-27 22:28:05] starting A4 (MTP spec-tokens=3) on 8011
+STARTED spec=3 port=8011 pgid=417547
+[2026-12-27 22:29:38] READY port=8011 after 90s
+[2026-12-27 22:29:59] PROBES A4 rc=0 PROBES PASS
+[2026-12-27 22:31:29] BENCH A4 rc=0 single_c1 ok=5 agg=33.9 p95=0.223 | conc_4 ok=8 agg=65.2 p95=0.428 | conc_10 ok=20 agg=203.9 p95=0.397 | long_context ok=1 agg=0 p95=0
+[2026-12-27 22:31:29] SOAK_STARTED A4 pid=1459082
+[2026-12-28 00:31:30] SOAK_DONE A4_soak_summary.json
+[2026-12-28 00:31:30] A4 soak summary: {  "base": "http://node13:8011",  "samples": 120,  "duration_h_target": 2.0,  "first_ts": "2026-12-27T22:31:29+0800",  "last_ts": "2026-12-28T00:30:53+0800",  "health_bad": 0,  "chat_bad": 0,  "chat_ok_content": 120,  "chat_t_max": 0.13,  "kv_max": 0.0}
+signal TERM pgid=417547
+GPU_FREE after 3s
+[2026-12-28 00:31:35] stopping keep_maint loop; restoring production vllm-mel.service
+[2026-12-28 00:32:56] READY port=8000 after 80s
+[2026-12-28 00:32:58] FINAL_CONTRACT rc=0 passed=11 failed=0
+[2026-12-28 00:33:18] FINAL_PROBES PROBES PASS
+[2026-12-28 00:33:18] === SWEEP DONE ===

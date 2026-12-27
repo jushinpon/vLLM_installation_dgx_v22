@@ -3,6 +3,14 @@
 ## Task
 DGX Spark Qwen4-35B-A3B FP8 high-stability/high-throughput optimization (IDEAS.md, idea-to-delivery + stage-gated-atdd). Autonomous run.
 
+## UPDATE 2026-12-28 01:00 CST — S2 live A/B completed (2h soaks, owner override)
+
+- Production: restored **A0 baseline** (vllm-mel.service active, MainPID 423033, contract 11/11 at 00:46, probes PASS, watchdog PROBE_OK 00:48).
+- Tested (node13:8011, same FP8 weights, isolated): A2 MTP-1, A3 MTP-2, A4 MTP-3 — each 2h soak (120 samples, 0 fail/OOM); probes PASS all.
+- Numbers: c1 decode median A0 38.25 → A2 51.77 (+35%) / A3 50.89 / A4 50.86 (repeats stable ±0.3%). Concurrency agg noisy (A0 c10 240 vs 98) → no rank claim. 110K prompt prefill unchanged (~6.2K tok/s).
+- Recommendation awaiting owner decision: **A2** (`--spec-method qwen4_exp_mtp --spec-tokens 1`). Report: `FINAL_SETTINGS_REPORT.md` / `reports/stage_02/final_settings_report.md`.
+- To adopt: add the two args to `/local_opt/vllm-service-qwen35b/bin/launch_vllm_v022_qwen35b_node13.sh` (backup first), `systemctl restart vllm-mel.service`, contract 11/11. Rollback = restore .bak_A0.
+
 ## Current phase
 All phases recorded done in `.durable-all/fp8.json` (S0 PASS; S1 PASS; S2-S6 prep done but runtime BLOCKED by real constraints; S7 deliverables produced). Golden Baseline retained in production.
 

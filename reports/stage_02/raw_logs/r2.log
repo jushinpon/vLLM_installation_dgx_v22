@@ -1,0 +1,21 @@
+[2026-12-28 00:35:50] == R2 start: A0 re-bench (running) ==
+[2026-12-28 00:37:53] BENCH A0r2 rc=0 single_c1 ok=5 agg=29.1 med=38.3 p95=0.139 | conc_4 ok=8 agg=54.2 med=15.3 p95=0.27 | conc_10 ok=20 agg=98.0 med=11.0 p95=1.761 | long_context ok=1 agg=0 med=0 p95=0
+[2026-12-28 00:37:53] stopping A0 (systemd) -> A3 (MTP-2) re-bench
+no api_server found
+GPU_FREE after 1s
+STARTED spec=2 port=8011 pgid=421629
+[2026-12-28 00:39:48] READY port=8011 after 105s
+[2026-12-28 00:41:21] BENCH A3r2 rc=0 single_c1 ok=5 agg=31.3 med=50.8 p95=0.226 | conc_4 ok=8 agg=55.0 med=16.6 p95=0.364 | conc_10 ok=20 agg=188.3 med=21.3 p95=0.43 | long_context ok=1 agg=0 med=0 p95=0
+signal TERM pgid=421629
+GPU_FREE after 4s
+[2026-12-28 00:41:27] -> A2 (MTP-1) re-bench
+STARTED spec=1 port=8011 pgid=422167
+[2026-12-28 00:42:59] READY port=8011 after 90s
+[2026-12-28 00:44:43] BENCH A2r2 rc=0 single_c1 ok=5 agg=29.7 med=51.6 p95=0.125 | conc_4 ok=8 agg=48.4 med=14.6 p95=0.337 | conc_10 ok=20 agg=175.9 med=21.0 p95=0.341 | long_context ok=1 agg=0 med=0 p95=0
+signal TERM pgid=422167
+GPU_FREE after 4s
+[2026-12-28 00:44:49] restoring production vllm-mel.service
+[2026-12-28 00:46:04] READY port=8000 after 75s
+[2026-12-28 00:46:09] FINAL_CONTRACT_R2 rc=0 passed=11 failed=0
+[2026-12-28 00:46:29] FINAL_PROBES_R2 PROBES PASS
+[2026-12-28 00:46:29] == R2 DONE ==

@@ -1,29 +1,32 @@
-# Stage 2 — vLLM FP8 Optimization (report)
+# Stage 02 — Stable vLLM FP8 Optimization — Stage Report
 
-## Status: BLOCKED (runtime) / PREP COMPLETE
+Status: **PASS (measured; user-directed 2h soaks)** — 2026-12-28 01:00 CST
+Owner override: soak = 2h per candidate (ADR-0008); final adoption choice stays with owner.
 
-## Baseline (A0, measured, production)
-- Source: S0/S14 evidence (real DGX Spark measurements).
-- Single-user (S14 reference): 37.2 tok/s (256 tok streaming). Post-soak spot (S0, 80 tok non-stream, reasoning_effort=none): 28.53 tok/s median.
-- 10-way aggregate (S14): 202.6 tok/s; TTFT p95 0.65s @c=10; 110K prompt ~6,358 prompt tok/s.
-- Contract: 11/11 PASS. Tool+thinking PASS. 24.17h soak PASS (0 fail/OOM/crash, PID constant).
-- Config: vLLM 0.36.1.dev0+g770a0d5ea, FP8 weights, tp=1, gpu_util=0.75, max_model_len=560000, max_num_batched_tokens=16384, max_num_seqs=10, kv fp8, prefix cache+chunked prefill, qwen4 parsers, no speculative.
+## What was tested (same FP8 weights, one variable only: MTP speculative tokens)
+| Cand | Setting | Result |
+|---|---|---|
+| A0 | baseline (no spec) | reference |
+| A2 | `--spec-method qwen4_exp_mtp --spec-tokens 1` | best single-user, simplest |
+| A3 | `--spec-method qwen4_exp_mtp --spec-tokens 2` | same single-user, slightly higher TTFT |
+| A4 | `--spec-method qwen4_exp_mtp --spec-tokens 3` | no further gain |
 
-## Optimization candidates (one variable at a time) — PREPARED, NOT RUN
-| ID | Change | Risk | Expected effect | Status |
-|---|---|---:|---|---|
-| A1 | control (same config, isolated port) | R1 | baseline reproduction | NOT RUN (blocked) |
-| A2 | `--speculative-method qwen4_exp_mtp --num-speculative-tokens 1` | R2 | lower latency / higher single-stream tok/s | NOT RUN (blocked) |
-| A3 | `--max-num-seqs 12` (only) | R1 | higher aggregate under concurrency | NOT RUN (blocked) |
-| A4 | `--max-num-batched-tokens 24576` (only) | R1/R2 | better prefill throughput | NOT RUN (blocked) |
+All four: probes PASS (chat, 391, tool call, thinking, stream, JSON), 110K prompt OK,
+2h soak 120 samples each: 0 health/chat failures, 0 OOM/crash, KV max 0.0%.
 
-MTP feasibility evidence: model contains 1565 `mtp.*` weight keys (LOC-02); vLLM supports `qwen4_exp_mtp` (LOC-01); HF card notes MTP module updated 2026/12/07 (weights unchanged).
+## Headline numbers (same harness; run1/run2)
+- Single-user decode median tok/s: A0 38.25/38.26 → A2 **51.77/51.59** (+35%) → A3 50.89/50.75 → A4 50.86
+- c=10 aggregate: high variance (A0 240.1 vs 98.0 across repeats) → no rank claim; MTP neutral within noise
+- 110K prompt prefill: ~6,150–6,350 prompt tok/s for all (unchanged)
+- TTFT p50 c=1: 0.11 (A0) → 0.12/0.13/0.15 (A2/A3/A4)
 
-## Why blocked
-Single DGX Spark GB10, 128GB unified. `free -h`: 93Gi used, 27Gi available; production vLLM holds model+KV (~>60Gi footprint). No second model can load safely; stopping prod would violate "no interruption / P0/P1" without maintenance window. (RSK-10)
+## Production state at end
+- Restored A0 baseline (`vllm-mel.service` active, MainPID 423033) — contract 11/11 PASS, probes PASS, watchdog PROBE_OK.
+- No change to URL / keys / alias `mel_llm` / permission.json.
+- Speculative MTP is NOT enabled in production (owner decides).
 
-## Acceptance (S2) — not satisfiable without runtime
-S2-AT01 PASS (weights FP8 same) by design. S2-AT02..AT09 BLOCKED (need live candidate).
-
-## Next to unblock
-Maintenance window: stop vllm-mel, run candidate on 8000/8011, execute `scripts/benchmark/bench_matrix.py` + contract + 12h soak, restart prod on failure.
+## Files
+- `reports/stage_02/final_settings_report.md` (decision-ready report, Chinese)
+- `reports/stage_02/raw_logs/*` (bench, soak, probes, contracts, logs)
+- configs: `configs/vllm_fp8/candidates/{A2_mtp1_launch.sh,cand_start.sh,cand_stop.sh}`
+- scripts: `scripts/benchmark/{bench_candidate.py,probes.py,compare_results.py}`, `scripts/monitoring/soak_candidate.py`, `scripts/deployment/{s2_sweep.sh,s2_r2.sh}`

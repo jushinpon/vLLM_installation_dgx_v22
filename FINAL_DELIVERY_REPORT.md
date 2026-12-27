@@ -3,6 +3,17 @@
 Date: 2026-12-27 (CST)  |  Repo: `jushinpon/vLLM_installation_dgx_v22` (branch `v5-stage-gated`)
 Framework: `idea-to-delivery` + `stage-gated-atdd` (loaded). Autonomous run per durable-all.
 
+## 2026-12-28 01:00 CST — LIVE A/B UPDATE (vLLM FP8, 2h soaks per owner override)
+
+Production was stopped on owner instruction and candidates were run one at a time on node13:8011 (same FP8 weights):
+- **A0 baseline (no spec)**: c1 38.25 tok/s (two runs 38.25/38.26).
+- **A2 MTP spec-tokens=1**: c1 **51.77/51.59 tok/s (+35%)**, TTFT p50 0.12 s, probes PASS, 2h soak 120/120 OK.
+- **A3 MTP spec-tokens=2**: c1 50.89/50.75 tok/s, 2h soak 120/120 OK.
+- **A4 MTP spec-tokens=3**: c1 50.86 tok/s, 2h soak 120/120 OK.
+- Concurrency aggregate (c4/c10) is noisy (same config 240 vs 98 tok/s) -> no ranking claim; long-context prefill unchanged.
+- Production restored to **A0 baseline** at 00:46: contract 11/11 PASS, probes PASS, watchdog PROBE_OK.
+- Owner decides adoption. Report: `reports/stage_02/final_settings_report.md`; comparison: `BENCHMARK_COMPARISON.md`.
+
 ## Executive outcome
 **Golden Baseline retained (no production cutover).** The existing FP8 vLLM service remains the production deployment because no alternative candidate could be *safely runtime-validated* on the single DGX Spark without a maintenance window, and no candidate passed S2-S6 hard gates. This satisfies the priority order (P0 compatibility, P1 stability, P2 quality > throughput).
 

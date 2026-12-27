@@ -1,0 +1,54 @@
+{
+  "label": "A3r2",
+  "host": "node13",
+  "port": 8011,
+  "summaries": [
+    {
+      "phase": "single_c1",
+      "clients": 1,
+      "requests": 5,
+      "ok": 5,
+      "agg_tok_s": 31.286982891303403,
+      "per_client_tok_s": 31.286982891303403,
+      "ttft_p50": 0.13479113578796387,
+      "ttft_p95": 0.22591352462768555,
+      "single_tok_s_median": 50.753843390369944,
+      "failed": 0,
+      "wall_s": 26.69
+    },
+    {
+      "phase": "conc_4",
+      "clients": 4,
+      "requests": 8,
+      "ok": 8,
+      "agg_tok_s": 55.00791470390495,
+      "per_client_tok_s": 13.751978675976238,
+      "ttft_p50": 0.25818920135498047,
+      "ttft_p95": 0.3640706539154053,
+      "single_tok_s_median": 16.605957588004742,
+      "failed": 0,
+      "wall_s": 27.4
+    },
+    {
+      "phase": "conc_10",
+      "clients": 10,
+      "requests": 20,
+      "ok": 20,
+      "agg_tok_s": 188.31220207376452,
+      "per_client_tok_s": 18.831220207376454,
+      "ttft_p50": 0.3102598190307617,
+      "ttft_p95": 0.43032050132751465,
+      "single_tok_s_median": 21.255631252324278,
+      "failed": 0,
+      "wall_s": 20.74
+    },
+    {
+      "phase": "long_context",
+      "ok": 1,
+      "prompt_tokens": 110033,
+      "ttft": 17.820964336395264,
+      "prompt_tok_s": 6174.357230224778,
+      "total": 18.076462268829346
+    }
+  ]
+}

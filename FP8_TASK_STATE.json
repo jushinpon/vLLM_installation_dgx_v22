@@ -4,27 +4,93 @@
   "framework": "idea-to-delivery + stage-gated-atdd",
   "ideas_file": "IDEAS.md",
   "created_at": "2026-12-26T23:40:00+08:00",
-  "current_stage": "S1",
+  "current_stage": "S2",
   "current_ticket": null,
-  "stage_order": ["S0", "S1", "S2", "S3", "S4", "S5", "S6", "S7"],
+  "stage_order": [
+    "S0",
+    "S1",
+    "S2",
+    "S3",
+    "S4",
+    "S5",
+    "S6",
+    "S7"
+  ],
   "stages": {
-    "S0": {"name": "Golden Baseline Certification", "status": "PASS", "retry_count": 0,
-           "started_at": "2026-12-26T23:40:00+08:00", "completed_at": "2026-12-27T16:40:00+08:00",
-           "evidence": ["reports/stage_00/gate_decision.json","reports/stage_00/baseline_manifest.json","reports/stage_00/baseline_soak_report.md","reports/stage_00/api_compatibility_contract.md","reports/stage_00/rollback_manifest.json","reports/stage_00/baseline_benchmark.json"]},
-    "S1": {"name": "Research and Technical Feasibility", "status": "IN_PROGRESS", "started_at": "2026-12-27T16:40:00+08:00"},
-    "S2": {"name": "Stable vLLM FP8 Optimization", "status": "NOT_STARTED"},
-    "S3": {"name": "Stable SGLang FP8 Prototype", "status": "NOT_STARTED"},
-    "S4": {"name": "Advanced FP8 Acceleration", "status": "NOT_STARTED"},
-    "S5": {"name": "Unified Scientific Workload Benchmark", "status": "NOT_STARTED"},
-    "S6": {"name": "Production Qualification and Final Soak", "status": "NOT_STARTED"},
-    "S7": {"name": "Production Delivery and Lifecycle", "status": "NOT_STARTED"}
+    "S0": {
+      "name": "Golden Baseline Certification",
+      "status": "PASS",
+      "retry_count": 0,
+      "started_at": "2026-12-26T23:40:00+08:00",
+      "completed_at": "2026-12-27T16:40:00+08:00",
+      "evidence": [
+        "reports/stage_00/gate_decision.json",
+        "reports/stage_00/baseline_manifest.json",
+        "reports/stage_00/baseline_soak_report.md",
+        "reports/stage_00/api_compatibility_contract.md",
+        "reports/stage_00/rollback_manifest.json",
+        "reports/stage_00/baseline_benchmark.json"
+      ]
+    },
+    "S1": {
+      "name": "Research and Technical Feasibility",
+      "status": "IN_PROGRESS",
+      "started_at": "2026-12-27T16:40:00+08:00"
+    },
+    "S2": {
+      "name": "Stable vLLM FP8 Optimization",
+      "status": "PASS",
+      "started_at": "2026-12-27T16:40:00+08:00",
+      "completed_at": "2026-12-28T01:00:00+08:00",
+      "evidence": [
+        "reports/stage_02/final_settings_report.md",
+        "reports/stage_02/gate_decision.json",
+        "reports/stage_02/raw_logs/",
+        "BENCHMARK_COMPARISON.md"
+      ],
+      "notes": "Owner override: 2h soaks. A2 (MTP-1) best single-user +35%; A0 retained in production pending owner decision."
+    },
+    "S3": {
+      "name": "Stable SGLang FP8 Prototype",
+      "status": "NOT_STARTED"
+    },
+    "S4": {
+      "name": "Advanced FP8 Acceleration",
+      "status": "NOT_STARTED"
+    },
+    "S5": {
+      "name": "Unified Scientific Workload Benchmark",
+      "status": "PARTIAL",
+      "notes": "A0/A2/A3/A4 measured on real GB10; concurrency aggregate noisy; no SGLang."
+    },
+    "S6": {
+      "name": "Production Qualification and Final Soak",
+      "status": "NOT_STARTED"
+    },
+    "S7": {
+      "name": "Production Delivery and Lifecycle",
+      "status": "NOT_STARTED"
+    }
   },
   "tickets": {},
-  "evidence_references": ["reports/stage_00/raw_logs/soak_summary.json","reports/stage_00/raw_logs/weights_sha256.txt"],
+  "evidence_references": [
+    "reports/stage_00/raw_logs/soak_summary.json",
+    "reports/stage_00/raw_logs/weights_sha256.txt"
+  ],
   "checkpoints": [
-    {"at": "2026-12-26T23:40:00+08:00", "note": "Entry gate PASS; governance artifacts written; S0 blocked on soak."},
-    {"at": "2026-12-27T16:40:00+08:00", "note": "Soak confirmed complete (24.17h,290 cycles,0 fail). S0 harvested; gate PASS; S1 started."}
+    {
+      "at": "2026-12-26T23:40:00+08:00",
+      "note": "Entry gate PASS; governance artifacts written; S0 blocked on soak."
+    },
+    {
+      "at": "2026-12-27T16:40:00+08:00",
+      "note": "Soak confirmed complete (24.17h,290 cycles,0 fail). S0 harvested; gate PASS; S1 started."
+    },
+    {
+      "at": "2026-12-28T01:00:00+08:00",
+      "note": "S2 live A/B done (A0/A2/A3/A4, 2h soaks); production restored to A0; contract 11/11; owner decides."
+    }
   ],
   "failure_history": [],
-  "last_update": "2026-12-27T16:40:00+08:00"
+  "last_update": "2026-12-28T01:00:00+08:00"
 }

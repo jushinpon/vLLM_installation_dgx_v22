@@ -1,7 +1,7 @@
 {
   "task": "DGX Spark Qwen4-35B-A3B FP8 optimization (S0-S7) - complete autonomously per IDEAS.md",
   "created": "2026-12-27T17:03:01",
-  "updated": "2026-12-27T18:19:10",
+  "updated": "2026-12-28T00:49:34",
   "phases": {
     "s0_baseline": {
       "status": "done",
@@ -44,9 +44,9 @@
       "evidence": "FINAL_DELIVERY_REPORT.md"
     },
     "s2_live_ab": {
-      "status": "active",
-      "note": "A2 MTP-1 running on 8011 (probes PASS, bench done: c1 51.77 tok/s, c10 193.45 agg, 110K ttft 17.76s); 2h soak 18:17->20:17",
-      "evidence": ""
+      "status": "done",
+      "note": "A2/A3/A4 MTP 1/2/3 tested on 8011 with 2h soak each (120 samples, 0 fail); A0 baseline re-measured; concurrency aggregate noisy; production restored to A0; contract 11/11",
+      "evidence": "reports/stage_02/final_settings_report.md"
     }
   },
   "decision_log": [

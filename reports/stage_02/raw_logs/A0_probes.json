@@ -1,0 +1,14 @@
+{
+  "chat_ok": true,
+  "math_391": true,
+  "math_sample": "391",
+  "tool_call_ok": true,
+  "tool_call_n": 1,
+  "thinking_ok": true,
+  "thinking_chars": 265,
+  "stream_ok": true,
+  "stream_chunks": 10,
+  "json_mode_ok": true,
+  "json_sample": "{\n  \"answer\": 42\n}"
+}
+PROBES PASS
