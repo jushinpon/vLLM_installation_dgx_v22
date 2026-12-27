@@ -6,7 +6,16 @@
   "created_at": "2026-12-26T23:40:00+08:00",
   "current_stage": "S1",
   "current_ticket": null,
-  "stage_order": ["S0", "S1", "S2", "S3", "S4", "S5", "S6", "S7"],
+  "stage_order": [
+    "S0",
+    "S1",
+    "S2",
+    "S3",
+    "S4",
+    "S5",
+    "S6",
+    "S7"
+  ],
   "stages": {
     "S0": {
       "name": "Golden Baseline Certification",
@@ -17,7 +26,18 @@
       "gate": "G0",
       "gate_decision": "PASS",
       "blocked_on": null,
-      "acceptance": {"S0-AT01": "PASS", "S0-AT02": "PASS", "S0-AT03": "PASS", "S0-AT04": "PASS", "S0-AT05": "PASS", "S0-AT06": "PASS", "S0-AT07": "PASS", "S0-AT08": "PASS", "S0-AT09": "PASS", "S0-AT10": "PASS"},
+      "acceptance": {
+        "S0-AT01": "PASS",
+        "S0-AT02": "PASS",
+        "S0-AT03": "PASS",
+        "S0-AT04": "PASS",
+        "S0-AT05": "PASS",
+        "S0-AT06": "PASS",
+        "S0-AT07": "PASS",
+        "S0-AT08": "PASS",
+        "S0-AT09": "PASS",
+        "S0-AT10": "PASS"
+      },
       "evidence": [
         "reports/stage_00/stage_plan.md",
         "reports/stage_00/baseline_manifest.json",
@@ -41,16 +61,63 @@
     },
     "S1": {
       "name": "Research and Technical Feasibility",
-      "status": "NOT_STARTED",
+      "status": "PASS",
       "retry_count": 0,
-      "blocked_on": "G0 PASS (satisfied by S0)"
+      "started_at": "2026-12-26T23:40:00+08:00",
+      "completed_at": "2026-12-27T16:40:00+08:00",
+      "gate": "G1",
+      "gate_decision": "PASS",
+      "blocked_on": null,
+      "acceptance": {
+        "S1-AT01": "PASS",
+        "S1-AT02": "PASS",
+        "S1-AT03": "PASS",
+        "S1-AT04": "PASS",
+        "S1-AT05": "PASS (docs; live acceptance deferred to S2/S4)",
+        "S1-AT06": "PASS (docs; live acceptance deferred to S2/S4)",
+        "S1-AT07": "PASS",
+        "S1-AT08": "PASS",
+        "S1-AT09": "PASS",
+        "S1-AT10": "PASS"
+      },
+      "evidence": [
+        "reports/stage_01/research_report.md",
+        "reports/stage_01/verified_sources.json",
+        "reports/stage_01/compatibility_matrix.md",
+        "reports/stage_01/risk_register.md",
+        "reports/stage_01/prototype_plan.md",
+        "reports/stage_01/SPEC.md",
+        "reports/stage_01/tickets/README.md",
+        "reports/stage_01/adr/README.md",
+        "reports/stage_01/gate_decision.json",
+        "reports/stage_01/stage_report.md"
+      ],
+      "notes": "Research only; no production change; no S17/S19; S2+ not started per task scope. ADRs 0008-0011 added."
     },
-    "S2": {"name": "Stable vLLM FP8 Optimization", "status": "NOT_STARTED"},
-    "S3": {"name": "Stable SGLang FP8 Prototype", "status": "NOT_STARTED"},
-    "S4": {"name": "Advanced FP8 Acceleration", "status": "NOT_STARTED"},
-    "S5": {"name": "Unified Scientific Workload Benchmark", "status": "NOT_STARTED"},
-    "S6": {"name": "Production Qualification and Final Soak", "status": "NOT_STARTED"},
-    "S7": {"name": "Production Delivery and Lifecycle", "status": "NOT_STARTED"}
+    "S2": {
+      "name": "Stable vLLM FP8 Optimization",
+      "status": "NOT_STARTED"
+    },
+    "S3": {
+      "name": "Stable SGLang FP8 Prototype",
+      "status": "NOT_STARTED"
+    },
+    "S4": {
+      "name": "Advanced FP8 Acceleration",
+      "status": "NOT_STARTED"
+    },
+    "S5": {
+      "name": "Unified Scientific Workload Benchmark",
+      "status": "NOT_STARTED"
+    },
+    "S6": {
+      "name": "Production Qualification and Final Soak",
+      "status": "NOT_STARTED"
+    },
+    "S7": {
+      "name": "Production Delivery and Lifecycle",
+      "status": "NOT_STARTED"
+    }
   },
   "tickets": {},
   "evidence_references": [
@@ -60,9 +127,19 @@
     "evidence/S16/S16-acceptance.json"
   ],
   "checkpoints": [
-    {"at": "2026-12-26T23:40:00+08:00", "note": "Entry gate PASS (validate-ideas.py); governance artifacts written; V5 S16 soak continues."},
-    {"at": "2026-12-27T15:55:00+08:00", "note": "S16 soak harvested (290 cycles, 0 failures/OOM/restarts, MainPID 126650); vllm-soak disabled/stopped; s16soak removed; 20 students; contract 11/11. S0 10/10 PASS; G0 PASS; golden baseline backup created & verified (18 files). Stage 1 eligible."}
+    {
+      "at": "2026-12-26T23:40:00+08:00",
+      "note": "Entry gate PASS (validate-ideas.py); governance artifacts written; V5 S16 soak continues."
+    },
+    {
+      "at": "2026-12-27T15:55:00+08:00",
+      "note": "S16 soak harvested (290 cycles, 0 failures/OOM/restarts, MainPID 126650); vllm-soak disabled/stopped; s16soak removed; 20 students; contract 11/11. S0 10/10 PASS; G0 PASS; golden baseline backup created & verified (18 files). Stage 1 eligible."
+    },
+    {
+      "at": "2026-12-27T16:40:00+08:00",
+      "note": "S1 research complete: 5 community repos + Docker Hub + YouTube verified via ego-lite; compatibility matrix, risk register, prototype plan, SPEC, tickets, ADRs 0008-0011; G1 PASS. S2+ not started."
+    }
   ],
   "failure_history": [],
-  "last_update": "2026-12-27T15:55:00+08:00"
+  "last_update": "2026-12-27T16:40:00+08:00"
 }

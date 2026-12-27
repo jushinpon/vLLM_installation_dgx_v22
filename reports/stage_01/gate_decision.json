@@ -1,0 +1,47 @@
+{
+  "gate": "G1",
+  "stage": "S1",
+  "stage_name": "Research and Technical Feasibility",
+  "evaluated_at": "2026-12-27T16:40:00+08:00",
+  "decision": "PASS",
+  "basis": "S1-AT01..AT10 satisfied with verified sources actually opened via ego-lite; no production change; live MTP/DFlash2 acceptance explicitly deferred to S2/S4 (ADR-0009)",
+  "acceptance": {
+    "S1-AT01": "PASS",
+    "S1-AT02": "PASS",
+    "S1-AT03": "PASS",
+    "S1-AT04": "PASS",
+    "S1-AT05": "PASS (documentation/compatibility; live acceptance deferred)",
+    "S1-AT06": "PASS (documentation/compatibility; live acceptance deferred)",
+    "S1-AT07": "PASS",
+    "S1-AT08": "PASS",
+    "S1-AT09": "PASS",
+    "S1-AT10": "PASS"
+  },
+  "gate_a": "PASS",
+  "gate_b": "PASS",
+  "evidence": [
+    "reports/stage_01/research_report.md",
+    "reports/stage_01/verified_sources.json",
+    "reports/stage_01/compatibility_matrix.md",
+    "reports/stage_01/risk_register.md",
+    "reports/stage_01/prototype_plan.md",
+    "reports/stage_01/SPEC.md",
+    "reports/stage_01/tickets/README.md",
+    "reports/stage_01/adr/README.md",
+    "DECISIONS.md (ADR-0008..0011)"
+  ],
+  "protection": {
+    "production_changed": false,
+    "s17_s19_not_run": true,
+    "alias_url_keys_permission_unchanged": true,
+    "secrets_not_written": true,
+    "no_precision_downgrade": true,
+    "isolated_candidate_only": true
+  },
+  "notes": [
+    "AT05/AT06 are PASS for documentation/compatibility assessment only; measured acceptance on sm_121a is deferred to S2/S4 (ADR-0009).",
+    "Community throughput numbers are author-reported and were not re-measured; they must be independently measured in S2/S4.",
+    "S2+ execution not started per task scope (only S0 completion and S1 research were requested)."
+  ],
+  "next_stage": "S2 — Stable vLLM FP8 Optimization (execution awaits further direction; research spec is ready in SPEC.md)"
+}

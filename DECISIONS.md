@@ -9,6 +9,10 @@
 | ADR-0005 | 2026-12-26 | Candidates (MTP, other kernels, SGLang) are tested only in separate environments (own port/dir/logs). Single DGX Spark: alternate model loads are maintenance-window or verified no-production-overlap only. | accepted |
 | ADR-0006 | 2026-12-26 | SGLang will be attempted on official DGX Spark image/instructions (Stage 3) or marked UNSUPPORTED with evidence. vLLM stays golden until a candidate beats it on the weighted ranking and passes all Hard Gates. | accepted |
 | ADR-0007 | 2026-12-26 | No MTP / speculative change is applied to production before S4/S5 evidence; baseline measurements for any comparison use the same prompts, template, sampling and max_tokens. | accepted |
+| ADR-0008 | 2026-12-27 | Stage 1 research completed: vLLM and SGLang both have documented FP8 + MTP + DFlash2 support for Qwen4-35B-A3B on DGX Spark; NO candidate promoted; production stays vLLM 0.36.0 + FP8 KV, MTP/DFlash2 off. | accepted |
+| ADR-0009 | 2026-12-27 | MTP/DFlash2 treated as available methods, not enabled features; any enablement requires a live isolated acceptance test (acceptance length, drift/quality, throughput) on sm_121a with rollback. | accepted |
+| ADR-0010 | 2026-12-27 | SGLang is prototyped in isolation (P3, own port/dir/logs) and is not a production replacement in S1/S2; vLLM stays golden until a candidate beats it on weighted ranking and passes all Hard Gates (ADR-0006). | accepted |
+| ADR-0011 | 2026-12-27 | Third-party kernels/patches (TensorFold, MXFP8 lm_head patch, INT4/per-token-head KV, FlashInfer vendor patch) are R3/R4 at best, requiring code review + source verification + quality regression + correctness + independent test (+24h soak for S4). R5 (NVFP4 production, undocumented images, precision downgrade) never enters production. | accepted |
 
 ## Open questions (to resolve with measurements, not guesses)
 
