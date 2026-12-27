@@ -34,8 +34,11 @@
     },
     "S1": {
       "name": "Research and Technical Feasibility",
-      "status": "IN_PROGRESS",
-      "started_at": "2026-12-27T16:40:00+08:00"
+      "status": "PASS",
+      "completed_at": "2026-12-27T17:05:00+08:00",
+      "evidence": [
+        "reports/stage_01/gate_decision.json"
+      ]
     },
     "S2": {
       "name": "Stable vLLM FP8 Optimization",
@@ -52,24 +55,28 @@
     },
     "S3": {
       "name": "Stable SGLang FP8 Prototype",
-      "status": "NOT_STARTED"
+      "status": "BLOCKED",
+      "notes": "NOT RUN. Single GB10 cannot host vLLM+SGLang together; SGLang 1.0.1 needs torch 2.15/cu134 (unverified on this node); no time before 02:00 report."
     },
     "S4": {
       "name": "Advanced FP8 Acceleration",
-      "status": "NOT_STARTED"
+      "status": "BLOCKED",
+      "notes": "NOT RUN. DFlash2/community kernels unsupported or weight-modifying (R3/R4/R5 rejected). Only MTP tested (Stage 2)."
     },
     "S5": {
       "name": "Unified Scientific Workload Benchmark",
       "status": "PARTIAL",
-      "notes": "A0/A2/A3/A4 measured on real GB10; concurrency aggregate noisy; no SGLang."
+      "notes": "A0/A2/A3/A4 measured on real GB10 with same harness; SGLang absent; concurrency aggregate noisy; 110K prompt only (no 128K-560K matrix)."
     },
     "S6": {
       "name": "Production Qualification and Final Soak",
-      "status": "NOT_STARTED"
+      "status": "BLOCKED",
+      "notes": "Owner override: soaks = 2h per candidate (A2/A3/A4 each 120 samples, 0 fail). Not done: 72h soak, cross-tenant leak adversarial test, live rollback drill, full scientific quality non-inferiority suite."
     },
     "S7": {
       "name": "Production Delivery and Lifecycle",
-      "status": "NOT_STARTED"
+      "status": "PENDING_OWNER_DECISION",
+      "notes": "Production restored to A0 baseline (contract 11/11). Candidate A2 (MTP-1) recommended; cutover awaits owner decision."
     }
   },
   "tickets": {},
@@ -92,5 +99,5 @@
     }
   ],
   "failure_history": [],
-  "last_update": "2026-12-28T01:00:00+08:00"
+  "last_update": "2026-12-28T01:15:00+08:00"
 }

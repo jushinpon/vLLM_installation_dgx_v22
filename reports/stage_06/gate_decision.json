@@ -1,1 +1,15 @@
-{"stage_id":"S6","stage_name":"Production Qualification and Final Soak","evaluated_at":"2026-12-27T17:25:00+08:00","decision":"BLOCKED","status":"BLOCKED","acceptance_tests":{"hard_gates_all_pass":"NO - 72h soak not met; cross-user leak not adversarially tested; live rollback drill not executed; no new candidate qualified","72h_soak":"FAIL_NOT_MET (24.17h only)"},"evidence":["reports/stage_06/stage_report.md","reports/stage_00/gate_decision.json"],"notes":"Golden Baseline retained. No production cutover."}
+{
+  "stage_id": "S6",
+  "stage_name": "Production Qualification and Final Soak",
+  "evaluated_at": "2026-12-28T01:15:00+08:00",
+  "decision": "BLOCKED",
+  "status": "BLOCKED",
+  "acceptance_tests": {
+    "soak_2h_per_candidate": "PASS - A2/A3/A4 120 samples each, 0 health/chat failures, 0 OOM/crash",
+    "72h_soak": "WAIVED by owner (ADR-0008)",
+    "cross_user_leak_adversarial": "NOT RUN",
+    "live_rollback_drill": "NOT RUN (restore to A0 verified twice with contract 11/11)",
+    "quality_non_inferiority_full": "NOT RUN (probe-level only)"
+  },
+  "notes": "Owner override: 2h soaks; final adoption decision remains with owner."
+}

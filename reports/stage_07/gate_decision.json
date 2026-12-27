@@ -1,1 +1,13 @@
-{"stage_id":"S7","stage_name":"Production Delivery and Lifecycle","evaluated_at":"2026-12-27T17:25:00+08:00","decision":"PASS_WITH_LIMITATIONS","status":"PASS","acceptance_tests":{"S7-AT01":"N/A - no new candidate qualified; Golden Baseline retained (per IDEAS rule)","S7-AT02":"PASS","S7-AT03":"PASS (S0)","S7-AT04":"PASS","S7-AT05":"PASS (watchdog mechanism verified historically)","S7-AT06":"NOT_EXECUTED (live drill deferred)","S7-AT07":"NOT_EXECUTED","S7-AT08":"PARTIAL","S7-AT09":"PASS","S7-AT10":"PASS"},"evidence":["reports/stage_07/stage_report.md","FINAL_DELIVERY_REPORT.md","ROLLBACK_VALIDATION_REPORT.md"],"notes":"Delivery complete for documentation/artifacts/skill; no unsafe production cutover."}
+{
+  "stage_id": "S7",
+  "stage_name": "Production Delivery and Lifecycle",
+  "evaluated_at": "2026-12-28T01:15:00+08:00",
+  "decision": "PENDING_OWNER_DECISION",
+  "status": "PENDING_OWNER_DECISION",
+  "acceptance_tests": {
+    "delivery_report": "PASS - FINAL_SETTINGS_REPORT.md",
+    "cutover": "NOT APPLIED - awaits owner choice (A0/A2/A3/A4)",
+    "rollback": "PASS - restore to A0 verified twice (contract 11/11)"
+  },
+  "notes": "Production currently A0 baseline, healthy, contract 11/11."
+}

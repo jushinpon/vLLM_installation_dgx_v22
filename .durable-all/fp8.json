@@ -1,7 +1,7 @@
 {
   "task": "DGX Spark Qwen4-35B-A3B FP8 optimization (S0-S7) - complete autonomously per IDEAS.md",
   "created": "2026-12-27T17:03:01",
-  "updated": "2026-12-28T00:49:34",
+  "updated": "2026-12-28T01:02:00",
   "phases": {
     "s0_baseline": {
       "status": "done",
@@ -30,17 +30,17 @@
     },
     "s5_benchmark": {
       "status": "done",
-      "note": "A0 baseline measured (real). Comparative matrix BLOCKED (no runnable candidates).",
+      "note": "PARTIAL - A0/A2/A3/A4 measured (vLLM only, same harness); SGLang absent; concurrency noisy",
       "evidence": "reports/stage_05/gate_decision.json"
     },
     "s6_final_soak": {
-      "status": "done",
-      "note": "72h not met (24.17h PASS). No new candidate qualified. Golden Baseline retained.",
+      "status": "pending",
+      "note": "BLOCKED - 2h soak per candidate PASS (owner override); not done: 72h, leak test, live rollback drill, full quality suite",
       "evidence": "reports/stage_06/gate_decision.json"
     },
     "s7_delivery": {
       "status": "done",
-      "note": "Deliverables+skill+reports produced. No unsafe cutover. B1=single-GB10 memory / no maintenance window; B2=72h calendar.",
+      "note": "PENDING_OWNER_DECISION - report delivered; prod restored to A0; cutover awaits owner choice",
       "evidence": "FINAL_DELIVERY_REPORT.md"
     },
     "s2_live_ab": {
