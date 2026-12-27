@@ -1,7 +1,7 @@
 {
   "task": "DGX Spark Qwen4-35B-A3B FP8 optimization (S0-S7) - complete autonomously per IDEAS.md",
   "created": "2026-12-27T17:03:01",
-  "updated": "2026-12-27T17:28:44",
+  "updated": "2026-12-27T18:19:10",
   "phases": {
     "s0_baseline": {
       "status": "done",
@@ -42,12 +42,21 @@
       "status": "done",
       "note": "Deliverables+skill+reports produced. No unsafe cutover. B1=single-GB10 memory / no maintenance window; B2=72h calendar.",
       "evidence": "FINAL_DELIVERY_REPORT.md"
+    },
+    "s2_live_ab": {
+      "status": "active",
+      "note": "A2 MTP-1 running on 8011 (probes PASS, bench done: c1 51.77 tok/s, c10 193.45 agg, 110K ttft 17.76s); 2h soak 18:17->20:17",
+      "evidence": ""
     }
   },
   "decision_log": [
     {
       "at": "2026-12-27T17:20:19",
       "decision": "S2/S3 live candidate loads BLOCKED by single-GB10 memory while prod serves (RSK-10/P0). Will not stop prod without authorization. Complete all non-invasive measurements, harnesses, configs, reports; mark runtime gates BLOCKED with evidence."
+    },
+    {
+      "at": "2026-12-27T18:19:09",
+      "decision": "USER OVERRIDE 2026-12-27 18:15 CST: soak tests are 2h each (not 12/24/72h); final settings report due 2026-12-28 02:00 CST; owner decides which config to adopt. Production vllm-mel stopped on user instruction so candidates can occupy GB10 one at a time. Plan: A2 MTP-1 (18:17-20:17 soak) -> A0 baseline re-measure (20:20-22:35) -> A3 (MTP-2) 22:40-00:50 -> report; restore baseline prod before 02:00."
     }
   ],
   "notes": []

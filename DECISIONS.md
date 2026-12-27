@@ -13,6 +13,8 @@
 | ADR-0009 | 2026-12-27 | MTP/DFlash2 treated as available methods, not enabled features; any enablement requires a live isolated acceptance test (acceptance length, drift/quality, throughput) on sm_121a with rollback. | accepted |
 | ADR-0010 | 2026-12-27 | SGLang is prototyped in isolation (P3, own port/dir/logs) and is not a production replacement in S1/S2; vLLM stays golden until a candidate beats it on weighted ranking and passes all Hard Gates (ADR-0006). | accepted |
 | ADR-0011 | 2026-12-27 | Third-party kernels/patches (TensorFold, MXFP8 lm_head patch, INT4/per-token-head KV, FlashInfer vendor patch) are R3/R4 at best, requiring code review + source verification + quality regression + correctness + independent test (+24h soak for S4). R5 (NVFP4 production, undocumented images, precision downgrade) never enters production. | accepted |
+| ADR-0008 | 2026-12-27 | Owner override: candidate soak = **2 h** each (replaces 12/24/72 h in IDEAS for this run); final settings report due 2026-12-28 02:00 CST; owner makes the final adoption choice. Production vllm-mel stopped on owner instruction so candidates can occupy the single GB10 one at a time (watchdog kept quiet by maintenance marker). | accepted |
+| ADR-0009 | 2026-12-27 | Candidate A2 = vLLM + `--spec-method qwen4_exp_mtp --spec-tokens 1` on node13:8011 (same FP8 weights, same other args as A0). Planned A3 = same with `--spec-tokens 2`. Baseline A0 re-measured with the same harness after A2 for a fair comparison. | accepted |
 
 ## Open questions (to resolve with measurements, not guesses)
 
