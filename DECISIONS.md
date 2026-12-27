@@ -16,6 +16,8 @@
 | ADR-0008 | 2026-12-27 | Owner override: candidate soak = **2 h** each (replaces 12/24/72 h in IDEAS for this run); final settings report due 2026-12-28 02:00 CST; owner makes the final adoption choice. Production vllm-mel stopped on owner instruction so candidates can occupy the single GB10 one at a time (watchdog kept quiet by maintenance marker). | accepted |
 | ADR-0009 | 2026-12-27 | Candidate A2 = vLLM + `--spec-method qwen4_exp_mtp --spec-tokens 1` on node13:8011 (same FP8 weights, same other args as A0). Planned A3 = same with `--spec-tokens 2`. Baseline A0 re-measured with the same harness after A2 for a fair comparison. | accepted |
 
+| ADR-0012 | 2026-12-28 | **Owner decision: adopt A2 in production** — `--spec-method qwen4_exp_mtp --spec-tokens 1` added to `/local_opt/vllm-service-qwen35b/bin/launch_vllm_v022_qwen35b_node13.sh` (backup `/local_opt/vllm-backup-v5/pre_a2_20261228T011151/`). max-model-len kept **560000** (validated baseline; model native 1,048,576). Verified: Qwen4ExpMTP, spec_tokens=1, KV 2,437,879 tokens / 4.35x, contract 11/11, probes PASS, prod bench c1 median 51.65 tok/s, watchdog PROBE_OK. Proposal to use 320K max context: feasible but no measured benefit, not adopted (awaiting explicit instruction). | accepted |
+
 ## Open questions (to resolve with measurements, not guesses)
 
 - Can MTP be enabled on Qwen4-35B-A3B with a Qwen4-native MTP head? (deployer currently allows dflash / qwen3_*_mtp only)

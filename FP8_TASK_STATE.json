@@ -75,8 +75,9 @@
     },
     "S7": {
       "name": "Production Delivery and Lifecycle",
-      "status": "PENDING_OWNER_DECISION",
-      "notes": "Production restored to A0 baseline (contract 11/11). Candidate A2 (MTP-1) recommended; cutover awaits owner decision."
+      "status": "PASS_A2_ADOPTED",
+      "completed_at": "2026-12-28T01:16:00+08:00",
+      "notes": "Owner chose A2 (MTP spec-tokens=1). Applied to production launch script on node13 (backup pre_a2_20261228T011151). Verified: Qwen4ExpMTP loaded, KV 2,437,879 tokens/4.35x, contract 11/11 at :9000, probes PASS, prod bench c1 median 51.65 tok/s, watchdog PROBE_OK 01:16:08. max-model-len stayed 560000 (320K proposed, not adopted: no measured benefit). Rollback = restore .bak_A0 and restart."
     }
   },
   "tickets": {},
@@ -99,5 +100,5 @@
     }
   ],
   "failure_history": [],
-  "last_update": "2026-12-28T01:15:00+08:00"
+  "last_update": "2026-12-28T01:18:00+08:00"
 }

@@ -20,3 +20,6 @@ Notes:
 
 Decision: production currently A0 (restored 00:46, contract 11/11). Candidate recommendation: A2.
 Details: `reports/stage_02/final_settings_report.md`.
+
+## Production deploy verification 2026-12-28 01:16 CST
+A2 live on node13:8000 behind gateway: c1 median **51.65 tok/s**, c1 TTFT p50 0.126 s, c4 agg 61.9, c10 agg 193.7 (TTFT p95 0.335 s); contract 11/11; probes PASS. Raw: `reports/stage_02/raw_logs/A2prod_bench_summary.json`.

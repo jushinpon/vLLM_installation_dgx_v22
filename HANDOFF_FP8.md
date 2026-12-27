@@ -11,6 +11,13 @@ DGX Spark Qwen4-35B-A3B FP8 high-stability/high-throughput optimization (IDEAS.m
 - Recommendation awaiting owner decision: **A2** (`--spec-method qwen4_exp_mtp --spec-tokens 1`). Report: `FINAL_SETTINGS_REPORT.md` / `reports/stage_02/final_settings_report.md`.
 - To adopt: add the two args to `/local_opt/vllm-service-qwen35b/bin/launch_vllm_v022_qwen35b_node13.sh` (backup first), `systemctl restart vllm-mel.service`, contract 11/11. Rollback = restore .bak_A0.
 
+## UPDATE 2026-12-28 01:16 CST — A2 ADOPTED IN PRODUCTION (owner decision)
+
+- Applied: `CMD+=(--spec-method 'qwen4_exp_mtp')` + `CMD+=(--spec-tokens '1')` in `/local_opt/vllm-service-qwen35b/bin/launch_vllm_v022_qwen35b_node13.sh` (backup `/local_opt/vllm-backup-v5/pre_a2_20261228T011151/`; repo copy `configs/vllm_fp8/production/launch_vllm_v022_qwen35b_node13_A2.sh`).
+- Verified live: Resolved architecture Qwen4ExpMTP, `SpeculativeConfig(method='mtp', num_spec_tokens=1)`, max_seq_len 560000, KV 2,437,879 tokens / 4.35x, Application startup complete, `contract passed=11 failed=0`, probes PASS, prod bench c1 median 51.65 tok/s (TTFT p50 0.126 s), watchdog PROBE_OK 01:16:08 (fail_count 0).
+- max-model-len kept 560000. 320K was proposed by owner: technically OK (native max_position_embeddings 1,048,576) but not adopted — no measured benefit, and it would change /v1/models max_model_len (client-visible).
+- Rollback to A0: restore the backup launch script, `systemctl restart vllm-mel.service`, run contract 11/11.
+
 ## Current phase
 All phases recorded done in `.durable-all/fp8.json` (S0 PASS; S1 PASS; S2-S6 prep done but runtime BLOCKED by real constraints; S7 deliverables produced). Golden Baseline retained in production.
 

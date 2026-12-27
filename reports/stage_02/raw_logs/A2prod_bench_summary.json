@@ -1,0 +1,46 @@
+{
+  "label": "A2prod",
+  "host": "node13",
+  "port": 8000,
+  "summaries": [
+    {
+      "phase": "single_c1",
+      "clients": 1,
+      "requests": 5,
+      "ok": 5,
+      "agg_tok_s": 35.80409414293595,
+      "per_client_tok_s": 35.80409414293595,
+      "ttft_p50": 0.1256403923034668,
+      "ttft_p95": 0.13969659805297852,
+      "single_tok_s_median": 51.64789827811332,
+      "failed": 0,
+      "wall_s": 26.11
+    },
+    {
+      "phase": "conc_4",
+      "clients": 4,
+      "requests": 8,
+      "ok": 8,
+      "agg_tok_s": 61.909678637038574,
+      "per_client_tok_s": 15.477419659259644,
+      "ttft_p50": 0.2226186990737915,
+      "ttft_p95": 0.305741548538208,
+      "single_tok_s_median": 18.19219408915843,
+      "failed": 0,
+      "wall_s": 25.78
+    },
+    {
+      "phase": "conc_10",
+      "clients": 10,
+      "requests": 20,
+      "ok": 20,
+      "agg_tok_s": 193.66600682307606,
+      "per_client_tok_s": 19.366600682307606,
+      "ttft_p50": 0.30705273151397705,
+      "ttft_p95": 0.33509039878845215,
+      "single_tok_s_median": 22.91302089114432,
+      "failed": 0,
+      "wall_s": 19.41
+    }
+  ]
+}
