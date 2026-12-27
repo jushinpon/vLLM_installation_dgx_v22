@@ -18,6 +18,8 @@
 
 | ADR-0012 | 2026-12-28 | **Owner decision: adopt A2 in production** — `--spec-method qwen4_exp_mtp --spec-tokens 1` added to `/local_opt/vllm-service-qwen35b/bin/launch_vllm_v022_qwen35b_node13.sh` (backup `/local_opt/vllm-backup-v5/pre_a2_20261228T011151/`). max-model-len kept **560000** (validated baseline; model native 1,048,576). Verified: Qwen4ExpMTP, spec_tokens=1, KV 2,437,879 tokens / 4.35x, contract 11/11, probes PASS, prod bench c1 median 51.65 tok/s, watchdog PROBE_OK. Proposal to use 320K max context: feasible but no measured benefit, not adopted (awaiting explicit instruction). | accepted |
 
+| ADR-0013 | 2026-12-28 | Owner sets max context = **320000**; deployment re-done **through the repo pipeline** on master (`/home/vLLM_installation_dgx_v22/deploy_qwen4_35b_a3b.sh --all`). Repo changes: deploy_qwen4_35b_a3b.sh defaults (MAX_MODEL_LEN 320000, SPEC_METHOD qwen4_exp_mtp, SPEC_TOKENS 1), deploy_vllm4dgx_v022_qwen35b.pl allowlist +qwen4_exp_mtp, manage_lab_...pl watchdog template carries spec args and default max_model_len 320000. Verified: launcher max-model-len '320000' + spec lines, Qwen4ExpMTP loaded, KV 2,336,568 tokens / 7.30x, contract 11/11, probes PASS, watchdog reinstalled (spec args present) PROBE_OK, prod bench c1 median see raw_logs/A2_320k. Rollback: repo backup /root/codex_backups_a2_320k_20261228/ + node13 /local_opt/vllm-backup-v5/pre_a2_20261228T011151/. | accepted |
+
 ## Open questions (to resolve with measurements, not guesses)
 
 - Can MTP be enabled on Qwen4-35B-A3B with a Qwen4-native MTP head? (deployer currently allows dflash / qwen3_*_mtp only)

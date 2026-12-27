@@ -30,7 +30,7 @@ my %OPT = (
     venv_root              => '/local_opt/vllm-install-qwen38-v0271/.vllm',
     vllm_src_root          => '/local_opt/vllm-install-qwen38-v0271/vllm',
     gpu_memory_utilization => '0.75',
-    max_model_len          => '560000',
+    max_model_len          => '320000',
     max_num_batched_tokens => '16384',
     max_num_seqs           => '10',
     reasoning_parser       => 'qwen4',
@@ -565,9 +565,6 @@ restart_backend() {
       --reasoning-parser=$OPT{reasoning_parser} \\
       --default-chat-template-kwargs="" \\
       --limit-mm-per-prompt="" \\
-      --speculative-method="" \\
-      --speculative-model="" \\
-      --num-speculative-tokens="" \\
       --performance-mode="" \\
       --optimization-level="" \\
 $watchdog_extra_args      --smoke-test-after-start

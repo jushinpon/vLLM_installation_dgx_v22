@@ -1,0 +1,47 @@
+c1 med 51.67 agg 35.98 ttft_p50 0.12593650817871094
+{
+  "label": "A2_320k",
+  "host": "node13",
+  "port": 8000,
+  "summaries": [
+    {
+      "phase": "single_c1",
+      "clients": 1,
+      "requests": 5,
+      "ok": 5,
+      "agg_tok_s": 35.980408957462245,
+      "per_client_tok_s": 35.980408957462245,
+      "ttft_p50": 0.12593650817871094,
+      "ttft_p95": 0.12810659408569336,
+      "single_tok_s_median": 51.665596226965185,
+      "failed": 0,
+      "wall_s": 25.99
+    },
+    {
+      "phase": "conc_4",
+      "clients": 4,
+      "requests": 8,
+      "ok": 8,
+      "agg_tok_s": 63.06343178080398,
+      "per_client_tok_s": 15.765857945200995,
+      "ttft_p50": 0.217337965965271,
+      "ttft_p95": 0.3032381534576416,
+      "single_tok_s_median": 18.44989299881492,
+      "failed": 0,
+      "wall_s": 25.31
+    },
+    {
+      "phase": "conc_10",
+      "clients": 10,
+      "requests": 20,
+      "ok": 20,
+      "agg_tok_s": 192.4594900730682,
+      "per_client_tok_s": 19.24594900730682,
+      "ttft_p50": 0.3091239929199219,
+      "ttft_p95": 0.33189892768859863,
+      "single_tok_s_median": 23.12302218053101,
+      "failed": 0,
+      "wall_s": 19.43
+    }
+  ]
+}

@@ -10,9 +10,12 @@ BACKEND_HOST="node13"
 RUNTIME_ROOT="/local_opt/vllm-install-qwen38-v0271"
 TARGET_MODEL="/local_opt/vllm-models/Qwen-Qwen4-35B-A3B-FP8"
 # Tunables (S08 measured defaults)
-MAX_MODEL_LEN="${MAX_MODEL_LEN:-560000}"
+MAX_MODEL_LEN="${MAX_MODEL_LEN:-320000}"
 GPU_MEM_UTIL="${GPU_MEM_UTIL:-0.75}"
 MAX_NUM_SEQS="${MAX_NUM_SEQS:-10}"
+# A2 (2026-12-28): Qwen4 native MTP speculative decoding, validated 2h soak + contract
+SPEC_METHOD="${SPEC_METHOD:-qwen4_exp_mtp}"
+SPEC_TOKENS="${SPEC_TOKENS:-1}"
 
 usage() {
   cat <<EOF
@@ -54,9 +57,9 @@ manager_common_args() {
 --default-chat-template-kwargs=
 --limit-mm-per-prompt=
 --language-model-only
---speculative-method=
+--speculative-method=$SPEC_METHOD
 --speculative-model=
---num-speculative-tokens=
+--num-speculative-tokens=$SPEC_TOKENS
 --performance-mode=
 --optimization-level=
 EOF

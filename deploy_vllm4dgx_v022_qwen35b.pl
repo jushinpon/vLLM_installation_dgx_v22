@@ -287,8 +287,8 @@ sub validate_options {
     }
 
     if ($opt->{speculative_method} ne '') {
-        die "Invalid --speculative-method. Use dflash, qwen3_next_mtp, or qwen3_5_mtp\n"
-            unless $opt->{speculative_method} =~ /^(dflash|qwen3_next_mtp|qwen3_5_mtp)$/;
+        die "Invalid --speculative-method. Use dflash, qwen3_next_mtp, qwen3_5_mtp, or qwen4_exp_mtp\n"
+            unless $opt->{speculative_method} =~ /^(dflash|qwen3_next_mtp|qwen3_5_mtp|qwen4_exp_mtp)$/;
     }
 }
 

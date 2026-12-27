@@ -25,7 +25,7 @@ CMD=(
   --tensor-parallel-size '1'
   --dtype 'auto'
   --gpu-memory-utilization '0.75'
-  --max-model-len '560000'
+  --max-model-len '320000'
   --max-num-batched-tokens '16384'
   --max-num-seqs '10'
   --uvicorn-log-level info
@@ -36,12 +36,11 @@ CMD+=(--language-model-only)
 CMD+=(--enable-prefix-caching)
 CMD+=(--enable-chunked-prefill)
 CMD+=(--moe-backend triton)
+CMD+=(--spec-method 'qwen4_exp_mtp')
+CMD+=(--spec-tokens '1')
 CMD+=(--reasoning-parser 'qwen4')
 CMD+=(--enable-auto-tool-choice)
 CMD+=(--tool-call-parser 'qwen4')
-
-CMD+=(--spec-method 'qwen4_exp_mtp')
-CMD+=(--spec-tokens '1')
 
 echo "Starting vLLM OpenAI-compatible server..."
 printf 'Command: '
