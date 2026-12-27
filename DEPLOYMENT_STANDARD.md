@@ -37,6 +37,22 @@ The AI agent receiving this document must implement the actual authorized projec
 
 ---
 
+AMENDMENT 2026-12-28 (owner-approved; supersedes conflicting figures below)
+
+- Active production profile = **A2**: `--spec-method qwen4_exp_mtp --spec-tokens 1` (Qwen4 native MTP),
+  deployed via the repo pipeline (`bash deploy_qwen4_35b_a3b.sh --all` on master, defaults MAX_MODEL_LEN=320000,
+  SPEC_METHOD=qwen4_exp_mtp, SPEC_TOKENS=1). See `PRODUCTION_CONFIGURATION.md`, `DECISIONS.md` ADR-0012/0013.
+- **max-model-len = 320,000** (the "Primary context target" in the table above). 560,000 remains an
+  extended-context capability limit, not the configured production value any more.
+- Soak duration override for this round: **2 h per candidate** (owner, ADR-0008), replacing the 24 h/72 h
+  minimum in this document for the vLLM FP8 candidate comparison; longer soak remains an open S6 item.
+- Measured (real GB10): single-user decode 51.7 tok/s (A2) vs 38.25 (baseline) = +35%; contract 11/11;
+  probes PASS; 2h soak x3 zero failure. Concurrency aggregate noisy (no ranking claim).
+- Watchdog restart profile must carry the same spec/max-len args (reinstalled 2026-12-28 01:44).
+- FP8 project state lives in `FP8_TASK_STATE.json`; stage reports in `reports/stage_00..07/`.
+
+---
+
 PART I — PERMANENT INFRASTRUCTURE REQUIREMENTS
 
 2. Permanent Mission
