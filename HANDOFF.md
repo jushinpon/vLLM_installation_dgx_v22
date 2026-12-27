@@ -99,6 +99,6 @@ TOKENS_PER_SECOND_REPORT.md CUTOVER_PLAN.md.
 - Golden baseline backup: /local_opt/vllm-backup-v5/golden_baseline_20261227T155000Z (18 files, SHA256SUMS OK, restore-to-temp PASS). Pre-existing 20261225T223922 verified intact (9/9), not deleted.
 - S1 PASS (G1): research_report.md, verified_sources.json (7 official + 5 community, all opened via ego-lite mel_ai Profile 5; YouTube g8m6e0VrgLE verified), compatibility_matrix.md, risk_register.md (R1-R5), prototype_plan.md (P1-P4), SPEC.md, tickets/, adr/ (ADR-0008..0011).
 - ADRs: 0008 no candidate promoted; 0009 MTP/DFlash2 = available methods, live acceptance deferred to S2/S4; 0010 SGLang isolated prototype only; 0011 third-party kernels R3/R4 at best, R5 never prod.
-- FP8_TASK_STATE.json: current_stage S1, S0 PASS, S1 PASS. Branch v5-stage-gated @ a909f79 pushed to GitHub.
+- FP8_TASK_STATE.json: current_stage S1, S0 PASS, S1 PASS. Branch v5-stage-gated @ ee86709 pushed to GitHub (S0+S1).
 - Production unchanged: :9000 contract 11/11, 20 students, vllm-mel active (126650), soak inactive. Not run per scope: V5 S17/S19, S2+ execution.
 - Master /home/vLLM_installation_dgx_v22 has reports/stage_00 + reports/stage_01 added (new files); master checkout is on branch main (older layout).
