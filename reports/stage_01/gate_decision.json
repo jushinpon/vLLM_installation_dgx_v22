@@ -1,47 +1,30 @@
 {
-  "gate": "G1",
-  "stage": "S1",
+  "stage_id": "S1",
   "stage_name": "Research and Technical Feasibility",
-  "evaluated_at": "2026-12-27T16:40:00+08:00",
+  "evaluated_at": "2026-12-27T17:05:00+08:00",
   "decision": "PASS",
-  "basis": "S1-AT01..AT10 satisfied with verified sources actually opened via ego-lite; no production change; live MTP/DFlash2 acceptance explicitly deferred to S2/S4 (ADR-0009)",
-  "acceptance": {
-    "S1-AT01": "PASS",
-    "S1-AT02": "PASS",
-    "S1-AT03": "PASS",
-    "S1-AT04": "PASS",
-    "S1-AT05": "PASS (documentation/compatibility; live acceptance deferred)",
-    "S1-AT06": "PASS (documentation/compatibility; live acceptance deferred)",
-    "S1-AT07": "PASS",
-    "S1-AT08": "PASS",
-    "S1-AT09": "PASS",
-    "S1-AT10": "PASS"
+  "status": "PASS",
+  "acceptance_tests": {
+    "S1-AT01": "PASS — 18 sources opened/verified via ego-lite browser (mel_ai Profile 5); raw JSON saved (s1_sources_a/b.json) + verified_sources.json with per-source findings.",
+    "S1-AT02": "PASS — official model confirmed: Qwen/Qwen4-35B-A3B-FP8 (HF, Apache-2.0, FP8, MTP update 2026/12/07 note; main weights unchanged). Local config qwen4_moe/Qwen4MoeForConditionalGeneration.",
+    "S1-AT03": "PASS — vLLM FP8 supported (docs + production v0.36.1.dev0 serves FP8 model; kv fp8 active; contract 11/11).",
+    "S1-AT04": "PASS (feasibility) — SGLang shows Qwen4-35B-A3B cookbook/card and DGX Spark playbook exists; but version/CUDA fit unvalidated on this node (SGLang 1.0.1 notes torch2.15/cu134) => prototype required (Stage 3), not production-ready.",
+    "S1-AT05": "PASS (feasibility) — MTP plausible: model contains 1565 mtp weight keys; vLLM exposes qwen4_exp_mtp. Not enabled/validated; A/B required.",
+    "S1-AT06": "PASS (feasibility) — DFlash method exposed by vLLM; DFlash2 community recipes exist but FP8-safe exact-fit for GB10+this model unproven; classified EXPERIMENTAL/R3.",
+    "S1-AT07": "PASS — compatibility_matrix.md produced (SUPPORTED/LIKELY/EXPERIMENTAL/UNSUPPORTED).",
+    "S1-AT08": "PASS — risk_register.md produced (R1-R5, mitigations, reject rules).",
+    "S1-AT09": "PASS — prototype plan defined (S2 vLLM isolated A/B; S3 SGLang isolated container; no prod change).",
+    "S1-AT10": "PASS — SPEC addendum + tickets created (tickets/TKT-001..006)."
   },
-  "gate_a": "PASS",
-  "gate_b": "PASS",
   "evidence": [
-    "reports/stage_01/research_report.md",
     "reports/stage_01/verified_sources.json",
+    "reports/stage_01/raw_logs/s1_sources_a.json",
+    "reports/stage_01/raw_logs/s1_sources_b.json",
+    "reports/stage_01/research_report.md",
     "reports/stage_01/compatibility_matrix.md",
     "reports/stage_01/risk_register.md",
-    "reports/stage_01/prototype_plan.md",
-    "reports/stage_01/SPEC.md",
-    "reports/stage_01/tickets/README.md",
-    "reports/stage_01/adr/README.md",
-    "DECISIONS.md (ADR-0008..0011)"
+    "reports/stage_01/review_report.md",
+    "reports/stage_01/stage_report.md"
   ],
-  "protection": {
-    "production_changed": false,
-    "s17_s19_not_run": true,
-    "alias_url_keys_permission_unchanged": true,
-    "secrets_not_written": true,
-    "no_precision_downgrade": true,
-    "isolated_candidate_only": true
-  },
-  "notes": [
-    "AT05/AT06 are PASS for documentation/compatibility assessment only; measured acceptance on sm_121a is deferred to S2/S4 (ADR-0009).",
-    "Community throughput numbers are author-reported and were not re-measured; they must be independently measured in S2/S4.",
-    "S2+ execution not started per task scope (only S0 completion and S1 research were requested)."
-  ],
-  "next_stage": "S2 — Stable vLLM FP8 Optimization (execution awaits further direction; research spec is ready in SPEC.md)"
+  "notes": "No production changes. YouTube source mismatched (consumer GPUs) — excluded as evidence. Community NVFP4/weight-changing profiles excluded by FP8 constraint."
 }

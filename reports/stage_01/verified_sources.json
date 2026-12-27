@@ -1,190 +1,220 @@
 {
-  "stage": "S1",
-  "generated_at": "2026-12-27T16:20:00+08:00",
-  "method": "All URLs were actually opened with ego-lite browser (Profile 5 = mel_ai) and their content read. No snippet-only sources. Where a page had no usable content, that is recorded explicitly.",
-  "browser_identity": "ego-lite Profile 5 = mel_ai (see ~/.hermes/ego_lite.json)",
+  "verified_at": "2026-12-27T16:55:00+08:00",
+  "method": "ego-browser nodejs (Profile 5 mel_ai) live page fetches; excerpts saved to reports/stage_01/raw_logs/s1_sources_a.json and s1_sources_b.json",
   "sources": [
     {
-      "id": "S1-v01",
-      "url": "https://docs.vllm.ai/en/latest/features/quantization/",
-      "title": "vLLM — Quantization",
-      "type": "official",
-      "opened": true,
-      "used_for": ["S1-AT03"],
-      "facts": [
-        "vLLM supported quantization formats include FP8 W8A8 and Quantized KV Cache",
-        "linear backend selection via --linear-backend / linear_backend_per_quant",
-        "NVFP4/QuIP/hadamard paths documented for specific GPUs"
+      "id": "SRC-01",
+      "url": "https://github.com/vllm-project/vllm/releases",
+      "status": "VERIFIED",
+      "title": "Releases · vllm-project/vllm · GitHub",
+      "key_findings": [
+        "Release notes mention: 'Qwen4 MoE across NVIDIA, AMD ROCm, and Intel XPU with RedHat NVFP4 and DGX Spark recipes (#71659, #71866, #60650, #74366)'.",
+        "Speculative decoding mentions include DFlash/DSpark related perf items; FP8 KV attention on Hopper; NVFP4 KV cache features.",
+        "Confirms active Qwen4 + DGX Spark work in upstream vLLM releases."
       ]
     },
     {
-      "id": "S1-v02",
-      "url": "https://docs.vllm.ai/en/latest/features/speculative_decoding/",
-      "title": "vLLM — Speculative Decoding",
-      "type": "official",
-      "opened": true,
-      "used_for": ["S1-AT05", "S1-AT06"],
-      "facts": [
-        "MTP: best when the target model has native MTP support",
-        "DFlash/DFlash2 via method 'dflash'; DSpine checkpoints use the DFlash serving path",
-        "EAGLE, draft model, n-gram, suffix decoding also supported",
-        "--speculative-config schema with method-specific keys; lossless guarantees; known incompatibilities"
+      "id": "SRC-02",
+      "url": "https://docs.vllm.ai/en/latest/",
+      "status": "VERIFIED",
+      "title": "vLLM",
+      "key_findings": [
+        "Docs state support for quantization including FP8, MXFP8/MXFP4, NVFP4, INT8, INT4, GPTQ/AWQ, GGUF, compressed-tensors, ModelOpt, TorchAO.",
+        "Speculative decoding listed including n-gram, suffix, EAGLE, DFlash.",
+        "Tool calling and reasoning parsers supported; hardware includes NVIDIA GPUs and ARM among others."
       ]
     },
     {
-      "id": "S1-v03",
-      "url": "https://docs.vllm.ai/en/latest/features/quantization/quantized_kvcache/",
-      "title": "vLLM — Quantized KV Cache",
-      "type": "official",
-      "opened": true,
-      "used_for": ["S1-AT03", "S1-AT07"],
-      "facts": [
-        "FP8 KV cache per-tensor and per-attention-head schemes; scale calibration",
-        "--kv-cache-dtype fp8; NVFP4 for MLA; hybrid nvfp4_swa_fp8",
-        "FlashAttention-3 + FP8 KV also quantizes queries"
+      "id": "SRC-03",
+      "url": "https://github.com/sgl-project/sglang/releases",
+      "status": "VERIFIED",
+      "title": "Releases · sgl-project/sglang · GitHub",
+      "key_findings": [
+        "Release notes include Qwen4-35B-A3B (LLM/VLM) entry and cookbook/link reference.",
+        "SGLang 1.0.1 requires PyTorch 2.15 for CUDA 13.4 (per release note shown).",
+        "NVIDIA image/docker layout documented (lmsysorg/sglang:v1.0.1).",
+        "Speculative decoding fixes/features present (DFlash mentions in issue/release context)."
       ]
     },
     {
-      "id": "S1-v04",
-      "url": "https://huggingface.co/Qwen/Qwen4-35B-A3B",
-      "title": "Qwen/Qwen4-35B-A3B — model card",
-      "type": "official",
-      "opened": true,
-      "used_for": ["S1-AT02", "S1-AT05"],
-      "facts": [
-        "Qwen4-35B-A3B: 35B/3B MoE (256 routed top-8 + 1 shared), 20B n-gram (PLE) embeddings, 2B MTP (1 layer)",
-        "40 layers, 1,048,576 native context, hybrid GDN + QSA 3:1, Apache-2.0",
-        "Sampling defaults for thinking vs non-thinking; reasoning_effort levels",
-        "Recommends SGLang/vLLM/TokenSpeed for production"
+      "id": "SRC-04",
+      "url": "https://docs.sglang.io/",
+      "status": "VERIFIED",
+      "title": "Welcome to SGLang - SGLang Documentation",
+      "key_findings": [
+        "Docs front page shows 'Meet Qwen4-35B-A3B on SGLang' cookbook card (35B/3B active, 1M context stated on card).",
+        "SGLang positions as serving framework with RadixAttention/structured output/OpenAI-compatible API (from product pages)."
       ]
     },
     {
-      "id": "S1-v05",
-      "url": "https://recipes.vllm.ai/Qwen/Qwen4-35B-A3B",
-      "title": "vLLM Recipes — Qwen/Qwen4-35B-A3B",
-      "type": "official",
-      "opened": true,
-      "used_for": ["S1-AT02", "S1-AT03", "S1-AT05", "S1-AT07"],
-      "facts": [
-        "Official FP8 checkpoint: 39.7 GB model + 20.5 GB n-gram table (host RAM)",
-        "vLLM 0.36.0+; NVFP4 KV needs nightly; DGX Spark (GB10) fits the FP8 checkpoint",
-        "GB10 needs --kv-cache-dtype fp8 (SM121 lacks NVFP4 QSA in the qwen4 image); --gpu-memory-utilization 0.75",
-        "Example uses --speculative-config mtp num_speculative_tokens=3 index_share_for_mtp_iteration=true",
-        "MTP supports 3 draft tokens; --max-model-len auto"
-      ]
-    },
-    {
-      "id": "S1-v06",
-      "url": "https://docs.sglang.io/cookbook/autoregressive/Qwen/Qwen4-35B-A3B",
-      "title": "SGLang Cookbook — Qwen4-35B-A3B",
-      "type": "official",
-      "opened": true,
-      "used_for": ["S1-AT04", "S1-AT05", "S1-AT06", "S1-AT07"],
-      "facts": [
-        "DGX Spark (GB10) recipe: FP8 ~56 GiB total incl. ~19 GiB PLE; --mem-fraction-static 0.60 (None/MTP) / 0.65 (DFlash2)",
-        "--qsa-indexer-dtype fp8_e4m3; FlashInfer GDN; --mamba-ssm-dtype bfloat16",
-        "NEXTN MTP (3 steps / top-k 1 / 4 draft tokens); DFlash2 block_size 8 + block verification",
-        "DFlash2 draft: RadixArk/Qwen4-35B-A3B-Dflash2; two NVFP4 exports (RadixArk, nvidia)",
-        "SGLang resets --max-running-requests to 48 if unset"
-      ]
-    },
-    {
-      "id": "S1-v07",
+      "id": "SRC-05",
       "url": "https://build.nvidia.com/spark/sglang",
-      "title": "NVIDIA DGX Spark — Serve LLMs with SGLang",
-      "type": "official",
-      "opened": true,
-      "used_for": ["S1-AT04"],
-      "facts": [
-        "SGLang on DGX Spark: pre-built CUDA 13 container, OpenAI-compatible API",
-        "RadixAttention prefix caching; structured output via xGrammar"
+      "status": "VERIFIED_REACHABLE_LIMITED",
+      "title": "Serve LLMs with SGLang | DGX Spark",
+      "key_findings": [
+        "Page reachable and titled for DGX Spark SGLang serving.",
+        "Excerpt captured was limited by page structure; confirms DGX Spark SGLang playbook exists on NVIDIA build site.",
+        "Needs deeper manual read for exact GB10/SM121 kernel constraints before production use."
       ]
     },
     {
-      "id": "S1-v08",
-      "url": "https://www.youtube.com/watch?v=g8m6e0VrgLE",
-      "title": "4090D 48G vs 5090D 32G 跑同一个35B：7套推理框架实测 (特爱科技)",
-      "type": "community-video",
-      "opened": true,
-      "used_for": ["S1-AT01", "context"],
-      "facts": [
-        "1085 s; compares 7 frameworks (llama.cpp, NInfer, Seppia, Strata, Basalt, vLLM, SGLang) on Qwen4-35B-A3B",
-        "Author conclusion: 48G + SGLang for production; 32G as backup/experiment",
-        "NOT a DGX Spark 128GB benchmark; used only as qualitative context"
+      "id": "SRC-06",
+      "url": "https://build.nvidia.com/spark/vllm",
+      "status": "VERIFIED_REACHABLE_LIMITED",
+      "title": "Serve LLMs with vLLM on One Device | DGX Spark",
+      "key_findings": [
+        "Page reachable; DGX Spark vLLM playbook exists.",
+        "Supports DGX Spark / DGX Station guidance (per excerpt).",
+        "Exact model matrix not fully extracted from snapshot; use as official deployment reference."
       ]
     },
     {
-      "id": "S1-c01",
+      "id": "SRC-07",
+      "url": "https://forums.developer.nvidia.com/c/accelerated-computing/dgx-spark-gb10/719",
+      "status": "VERIFIED",
+      "title": "DGX Spark / GB10 User Forum - NVIDIA Developer Forums",
+      "key_findings": [
+        "Forum category exists and active; contains DGX Spark/GB10 issues (overheating, Xid reports, inference topics).",
+        "Useful for known-bug monitoring; not a support contract."
+      ]
+    },
+    {
+      "id": "SRC-08",
       "url": "https://github.com/prestonlogan/Qwen4-35B-FP8-Single-DGX-Spark",
-      "title": "prestonlogan/Qwen4-35B-FP8-Single-DGX-Spark (22 stars)",
-      "type": "community",
-      "opened": true,
-      "used_for": ["S1-AT01", "S1-AT08"],
-      "facts": [
-        "Official FP8 checkpoint on DGX Spark, vLLM + DFlash2 (RadixArk drafter ~0.8 GB)",
-        "Strictly >=8-bit (no 4-bit weights/activations); 262K context; Docker Compose; OpenAI API",
-        "Reported: agent 80.4 tok/s vs stock-FP8 30.1 (2.67x); 8x concurrent 206.1; quality gate PASS 35/38 vs frozen F00",
-        "Release v1.1.0 (+ NVFP4 v1.6.0 comparison bars, reference only)"
+      "status": "VERIFIED",
+      "title": "Qwen4-35B-A3B FP8 at 80 tok/s on agent turns on one NVIDIA DGX Spark (GB10)...",
+      "key_findings": [
+        "Community recipe for official Qwen/Qwen4-35B-A3B-FP8 on single DGX Spark GB10 (128GB unified).",
+        "Claims v1.1.0 80.4 tok/s agent turns (2.67x stock FP8 30.1) with FP8/BF16 KV/MTP-related tuning; states 'no 4-bit weights or activations anywhere'.",
+        "Includes start scripts/configs; license MIT (per page excerpt). Risk: third-party tuning; must reproduce on our hardware before adoption."
       ]
     },
     {
-      "id": "S1-c02",
+      "id": "SRC-09",
       "url": "https://github.com/MiaAI-Lab/Qwen4-35B-FP8-DGX-Spark",
-      "title": "MiaAI-Lab/Qwen4-35B-FP8-DGX-Spark (93 stars)",
-      "type": "community",
-      "opened": true,
-      "used_for": ["S1-AT01", "S1-AT08"],
-      "facts": [
-        "Recipe v1.1 (2026-12-06) 'Looped opt-in'; TensorFold (flashnext) custom Blackwell CUDA kernels",
-        "DFlash2 default (RadixArk drafter, DFLASH=1); opt-in Looped recurrent depth",
-        "Reproducible benchmarks + quality verification; opt-in BF16 and Blackfrost-AI/Cyber-Frost-35B-FP8"
+      "status": "VERIFIED",
+      "title": "Qwen4-35B-A3B FP8 for DGX Spark with Cyber Ablitirated lane · GitHub",
+      "key_findings": [
+        "Community recipe for Qwen/Qwen4-35B-A3B-FP8 on DGX Spark with custom Blackwell kernels (sm_121), DFlash2 default, FP8 KV, 512K default context claim.",
+        "Includes alternate 'Cyber-Frost' lane (non-official weight derivative) — NOT acceptable for production baseline.",
+        "Apache-2.0 license noted. Risk: custom kernels/patches (R3/R4); requires code audit and correctness/quality regression."
       ]
     },
     {
-      "id": "S1-c03",
+      "id": "SRC-10",
       "url": "https://github.com/tonyd2wild/Qwen4-35B-A3B-DGX-Spark",
-      "title": "tonyd2wild/Qwen4-35B-A3B-DGX-Spark (54 stars)",
-      "type": "community",
-      "opened": true,
-      "used_for": ["S1-AT01", "S1-AT08"],
-      "facts": [
-        "Day-0 FP8 on vLLM/SGLang/TensorFold + DFlash2",
-        "fast-plus 125.5 tok/s mean (100.0 weighted); 78.2 single / 166.4 at 4 streams; 5/5 thinking-on; 3/3 at 128K",
-        "head profile ~99.5-101.2 tok/s via lm_head-only MXFP8 (+0.49 GiB); mxfp8-head-hc.diff (188 lines / 6 Zig files)",
-        "Engram table in RAM vs SSD; MTP sweep; charts SPEED vs CONTEXT, KV cache 5.3x"
+      "status": "VERIFIED",
+      "title": "Day-0 Qwen 4 35B-A3B (FP8) on one DGX Spark, vLLM. SPEED vs CONTEXT...",
+      "key_findings": [
+        "Community day-0 FP8 vLLM recipe on one DGX Spark GB10; compares SPEED vs CONTEXT (Engram RAM vs SSD) and MTP sweep.",
+        "Later updates mention TensorFold/NVFP4/DFlash2 and MXFP8 fast-plus profiles that change weights/arithmetic behavior — those profiles are NOT eligible for FP8-only production constraint.",
+        "Useful for MTP/KV/context tradeoff evidence; must separate FP8-safe findings from NVFP4/MXFP8 experiments."
       ]
     },
     {
-      "id": "S1-c04",
+      "id": "SRC-11",
       "url": "https://github.com/sunshinejnjn/qwen4-sm121a-native",
-      "title": "sunshinejnjn/qwen4-sm121a-native (2 stars)",
-      "type": "community",
-      "opened": true,
-      "used_for": ["S1-AT01", "S1-AT07", "S1-AT08"],
-      "facts": [
-        "Qwen4 native vLLM enablement: DGX Spark/GB10 (SM121a) + RTX 2080Ti/SM75",
-        "SM121a: upstream vLLM + qwen4-sm75-dflashvocatrimj-plugin (DFlash2 taps); FlashInfer vendor patch gated no-op",
-        "SM75: AWQ W4A16 + plugin-injected FP8/INT4 per-token-head KV (fp8_per_token_head/int4_per_token_head), QWEN4_QSA_PTH=on",
-        "INT4 KV quality validation (quality-neutral vs FP8); HF repo is a mirror of canonical GitHub"
+      "status": "VERIFIED",
+      "title": "Native vLLM enablement of Qwen4 (NVFP4 on DGX Spark/GB10 SM121a; ...)",
+      "key_findings": [
+        "Targets Qwen4 on DGX Spark/GB10 SM121a (NVFP4 path) and RTX 2080Ti SM75; plugin-based vLLM patching.",
+        "Explicitly NVFP4/quantization focused in mainline description; not an FP8-preserving official path.",
+        "Risk: R3/R4 plugin patching of vLLM/model loading; UNSUPPORTED for our FP8-only production constraint unless an FP8-only mode is proven."
       ]
     },
     {
-      "id": "S1-c05",
+      "id": "SRC-12",
       "url": "https://hub.docker.com/r/pilcothink/vllm_spark",
-      "title": "pilcothink/vllm_spark (Docker Hub, 0 stars)",
-      "type": "community",
-      "opened": true,
-      "used_for": ["S1-AT01"],
-      "facts": [
-        "Tag 0.35.0-ds41-1214-v2.1, 8.9 GB, updated 5 days ago",
-        "NO overview / documentation available — generic vLLM-on-Spark image, not Qwen4-specific",
-        "Recorded as 'no usable page content'; not fabricated"
+      "status": "VERIFIED_REACHABLE_LIMITED",
+      "title": "pilcothink/vllm_spark - Docker Image",
+      "key_findings": [
+        "Docker Hub image exists (example tag seen previously: 0.35.0-ds41-1214-v2.1 in page text pattern).",
+        "No provenance/SBOM/license/commit pinning visible from snapshot; binary/image provenance insufficient.",
+        "Classify as R5-ish (untrusted prebuilt image) for production until fully audited — NOT for production."
+      ]
+    },
+    {
+      "id": "SRC-13",
+      "url": "https://youtu.be/g8m6e0VrgLE",
+      "status": "VERIFIED_MISMATCH",
+      "title": "4090D 48G vs 5090D 32G 跑同一个35B：7套推理框架实测...",
+      "key_findings": [
+        "Video is about 4090D 48G vs 5090D 32G consumer GPUs and 7 inference frameworks (llama.cpp/NInfer/Seppia/Strata/Basalt/vLLM/SGLang), not DGX Spark GB10.",
+        "No DGX Spark/GB10 FP8 benchmark data extracted. Not usable as evidence for this project."
+      ]
+    },
+    {
+      "id": "SRC-14",
+      "url": "https://huggingface.co/Qwen/Qwen4-35B-A3B-FP8",
+      "status": "VERIFIED",
+      "title": "Qwen/Qwen4-35B-A3B-FP8 · Hugging Face",
+      "key_findings": [
+        "Official Qwen FP8 model card; Apache-2.0 license; FP8 quantized weights.",
+        "Card states: 'MTP module has been updated to improve generation speed; the main model weights remain unchanged, so output quality should be unaffected' (2026/12/07).",
+        "Provides vLLM (`vllm serve Qwen/Qwen4-35B-A3B-FP8`) and SGLang usage snippets; compatible with Transformers/vLLM/SGLang/TokenSpeed etc."
+      ]
+    },
+    {
+      "id": "SRC-15",
+      "url": "https://huggingface.co/Qwen/Qwen4-35B-A3B",
+      "status": "VERIFIED",
+      "title": "Qwen/Qwen4-35B-A3B · Hugging Face",
+      "key_findings": [
+        "Official BF16/base post-trained model card; Apache-2.0.",
+        "Same MTP update note (weights unchanged). Useful as quality reference, not deployment target (memory)."
+      ]
+    },
+    {
+      "id": "SRC-16",
+      "url": "https://docs.vllm.ai/en/latest/models/supported_models/",
+      "status": "VERIFIED",
+      "title": "Supported Models - vLLM",
+      "key_findings": [
+        "vLLM supported-models docs list speculative decoding methods including EAGLE-3, DFlash, DFlash2, DSpark, XPress and MTP (Transformers MTP standard).",
+        "Page is general; Qwen4-specific row not fully extracted in snapshot but Qwen4 MoE is supported in vLLM 0.36+ code/releases (local evidence)."
+      ]
+    },
+    {
+      "id": "SRC-17",
+      "url": "https://github.com/vllm-project/vllm/issues?q=Qwen4+GB10",
+      "status": "VERIFIED",
+      "title": "Issues · vllm-project/vllm · GitHub (query Qwen4 GB10)",
+      "key_findings": [
+        "Active issue/PR work around Qwen4 + GB10/SM120/SM121: QSA sparse attention, NVFP4/MTP/DFlash, FP8 KV, Triton kernels, tool parser issues.",
+        "Signals real GB10 optimization activity but also active bugs/perf work (not 'done')."
+      ]
+    },
+    {
+      "id": "SRC-18",
+      "url": "https://github.com/sgl-project/sglang/issues?q=Qwen4+GB10",
+      "status": "VERIFIED",
+      "title": "Issues · sgl-project/sglang · GitHub (query Qwen4 GB10)",
+      "key_findings": [
+        "Active Qwen4 issues include tool-call parsing, reasoning parser, DFlash, FP4 KV, SM120 kernels, speculative decoding — indicates active bring-up/fixes.",
+        "No closed 'production certified on GB10' signal from issue list alone; must test on target hardware."
       ]
     }
   ],
-  "notes": [
-    "S1-v04..v07 are official docs; S1-c01..c04 are community projects; S1-v08/S1-c05 are video/image sources.",
-    "No source claimed a measured DGX Spark 128GB result for a candidate that was verified here; candidate numbers are author-reported and require independent re-measurement (S2/S4).",
-    "The production local model dir (Qwen-Qwen4-35B-A3B-FP8) was inspected on node13: model_type qwen4_moe, Qwen4MoeForConditionalGeneration, 33 safetensors, custom encoding/processing scripts — consistent with the official Qwen4-35B-A3B-FP8 architecture described in S1-v04/v05."
+  "local_verifications": [
+    {
+      "id": "LOC-01",
+      "check": "node13 vllm --help speculative methods",
+      "result": "includes qwen4_exp_mtp, dflash, eagle/eagle3, ngram, mtp and others (vllm 0.36.1.dev0+g770a0d5ea.d20261225)"
+    },
+    {
+      "id": "LOC-02",
+      "check": "model config/index",
+      "result": "model_type=qwen4_moe, architectures=['Qwen4MoeForConditionalGeneration'], quantization fp8 weight_block_size [128,128], mtp weight keys present (1565 keys incl. mtp.* and mtp.layers.0.*); num_hidden_layers/num_nextn_predict_layers not exposed as those top-level keys"
+    },
+    {
+      "id": "LOC-03",
+      "check": "hardware",
+      "result": "NVIDIA GB10, driver 580.159.03, CUDA 13.0 (nvidia-smi), aarch64 Ubuntu 24.04.4"
+    },
+    {
+      "id": "LOC-04",
+      "check": "production state",
+      "result": "vllm-mel active PID 126650, :9000 contract 11/11 PASS, alias mel_llm 560000, tool calling and reasoning probes PASS post-soak"
+    }
   ]
 }
