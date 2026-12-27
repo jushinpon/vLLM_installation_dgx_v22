@@ -1,0 +1,45 @@
+{
+ "start_iso": "2026-12-26T13:55:30+0800",
+ "end_iso": "2026-12-27T14:00:31+0800",
+ "cycles_expected": 290,
+ "cycles_present": 290,
+ "cycle_min": 0,
+ "cycle_max": 289,
+ "cycles_missing": [],
+ "public_ok": 290,
+ "public_total": 290,
+ "candidate_probed": 97,
+ "candidate_ok": 97,
+ "health_200": 290,
+ "dmesg_oom_kills_max": 0,
+ "vllm_oom_lines_max": 0,
+ "kernel_oom_dmesg_master_max": 0,
+ "wd_fail_count_max": 0,
+ "distinct_main_pids": [
+  126650
+ ],
+ "wd_last_restart_values": [
+  1798262388
+ ],
+ "mem_available_MiB": {
+  "n": 290,
+  "min": 27709,
+  "max": 28142,
+  "mean": 27768.9207
+ },
+ "kv_cache_usage_perc_max": 0.19846796657381616,
+ "num_requests_running_max": 3.0,
+ "public_chat_t_max": 5.36,
+ "gpu_mem_used_MiB_all_null": true,
+ "soak_status": {
+  "start_iso": "2026-12-26 13:55:30",
+  "elapsed_h": 24.17,
+  "cycles": 290,
+  "fail_public": 0,
+  "fail_candidate": 0,
+  "complete_24h": true,
+  "finished": true,
+  "target_hours": 24.1
+ },
+ "verdict": "PASS"
+}

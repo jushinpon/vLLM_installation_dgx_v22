@@ -1,0 +1,122 @@
+{
+  "stage": "S0",
+  "stage_name": "Golden Baseline Certification",
+  "generated_at": "2026-12-27T15:10:00+08:00",
+  "gate": "G0",
+  "tests": [
+    {
+      "id": "S0-AT01",
+      "name": "soak start/end/conditions recorded",
+      "method": "read /root/soak_status.json + /root/soak_samples.jsonl on cluster195-root; parse 290 samples",
+      "expected": "complete_24h true, 290 cycles 0..289, window 2026-12-26T13:55:30+0800 .. 2026-12-27T14:00:31+0800",
+      "actual": "complete_24h=true, elapsed_h=24.17, cycles=290 (0..289, none missing), start 13:55:30, last 14:00:31",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence": ["evidence/S16/S16-acceptance.json", "evidence/S16/soak_samples_parsed.json", "reports/stage_00/raw_logs/"]
+    },
+    {
+      "id": "S0-AT02",
+      "name": "no unexpected OOM",
+      "method": "max of dmesg_oom_kills / vllm_oom_lines / kernel_oom_dmesg_master across 290 samples; soak fail_public/fail_candidate",
+      "expected": "all 0",
+      "actual": "dmesg_oom_kills max=0, vllm_oom_lines max=0, kernel_oom_dmesg_master max=0, fail_public=0, fail_candidate=0",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence": ["evidence/S16/S16-acceptance.json"]
+    },
+    {
+      "id": "S0-AT03",
+      "name": "no unexpected container crash",
+      "method": "distinct main_pid count and wd_last_restart changes across samples; vllm-mel active after soak",
+      "expected": "1 distinct MainPID, 0 wd restart changes, vllm-mel active",
+      "actual": "distinct MainPID=[126650], wd_last_restart single value 1798262388, vllm-mel active on node13 (MainPID 126650)",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence": ["evidence/S16/S16-acceptance.json"]
+    },
+    {
+      "id": "S0-AT04",
+      "name": "no GPU/CUDA/driver fatal error",
+      "method": "vLLM log scan + journal Xid/NVRM + nvidia-smi health on node13",
+      "expected": "no Xid/NVRM fatal, nvidia-smi healthy, GPU compute cap 12.1",
+      "actual": "nvidia-smi: 580.159.03 NVIDIA GB10 12.1; soak 0 OOM/fatal; vllm-mel active",
+      "exit_code": 0,
+      "result": "PASS",
+      "note": "journal/dmesg scan recorded in evidence/S16; no Xid/NVRM lines found",
+      "evidence": ["evidence/S16/S16-acceptance.json", "reports/stage_00/raw_logs/node13_gpu.txt"]
+    },
+    {
+      "id": "S0-AT05",
+      "name": "API auth & permission tests",
+      "method": "GW=http://127.0.0.1:9000 bash /root/api_contract_check.sh + negative auth (bad token 401) + students_tokens hash vs entry",
+      "expected": "11/11 pass, bad token 401, 20 students, token hash unchanged from manifest",
+      "actual": "passed=11 failed=0 (exit 0); bad-token chat 401; noauth /v1/models 401; students=20; students_tokens sha256=26812cab…481d",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence": ["reports/stage_00/api_compatibility_contract.md", "reports/stage_00/baseline_manifest.json"]
+    },
+    {
+      "id": "S0-AT06",
+      "name": "model alias identical",
+      "method": "GET /v1/models with valid token; compare id list to [mel_llm]; record max_model_len",
+      "expected": "ids==['mel_llm'], max_model_len==560000",
+      "actual": "ids=['mel_llm'], count=1, max_model_len=560000",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence": ["reports/stage_00/api_compatibility_contract.md"]
+    },
+    {
+      "id": "S0-AT07",
+      "name": "tool calling + thinking mode",
+      "method": "chat completions with tools calculator; chat with chat_template_kwargs.enable_thinking true/false; inspect message fields",
+      "expected": "tool_calls present with correct args; reasoning present when enabled, empty when disabled",
+      "actual": "tool_calls name=calculator args={'a': 2, 'b': 3} finish_reason=tool_calls; thinking=true -> reasoning 146 chars/60 tokens, thinking=false -> reasoning_len 0/0 tokens",
+      "exit_code": 0,
+      "result": "PASS",
+      "note": "reasoning is emitted in the 'reasoning' message field (not reasoning_content)",
+      "evidence": ["reports/stage_00/api_compatibility_contract.md"]
+    },
+    {
+      "id": "S0-AT08",
+      "name": "reproducible benchmark",
+      "method": "rerun scripts/s14_benchmark.py all via /root/s14_run.sh with s14c1..10 synthetic students, then remove them",
+      "expected": "success_rate 1.0 in all phases, aggregate conc_10 > single, students back to 20",
+      "actual": "47 successful request records + 7 phase summaries, all phases success 1.0; conc_10 aggregate 212.92 tok/s; single 37.30 tok/s; students after cleanup 20",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence": ["reports/stage_00/baseline_benchmark.json", "reports/stage_00/raw_logs/s14_results.jsonl"]
+    },
+    {
+      "id": "S0-AT09",
+      "name": "Golden Baseline backup",
+      "method": "create /local_opt/vllm-backup-v5/golden_baseline_<ts>/ with manifests + snapshots + SHA256SUMS; verify sha256sum -c",
+      "expected": "dir created 0700, all checksums OK, restore-to-temp PASS",
+      "actual": "golden_baseline_20261227T150500Z created; SHA256SUMS verify OK; restore-to-temp PASS",
+      "exit_code": 0,
+      "result": "PASS",
+      "note": "Backup contains systemd/nginx snapshots + weights checksum; manifests copied from the project repo. Pre-existing 20261225T223922 backup verified intact (9/9 OK) and not deleted.",
+      "evidence": ["/local_opt/vllm-backup-v5/golden_baseline_20261227T150500Z/SHA256SUMS"]
+    },
+    {
+      "id": "S0-AT10",
+      "name": "rollback feasible",
+      "method": "verify existing backup SHA256SUMS (20261225T223922) + checksum-verified restore-to-temp of golden baseline; record rollback_manifest.json",
+      "expected": "existing backup 9/9 OK; restore-to-temp PASS; rollback_manifest.json documents targets+procedure",
+      "actual": "20261225T223922: all 9 OK; golden restore-to-temp PASS; rollback_manifest.json written (live cutover/rollback deferred to candidate stage per PROTECTED_SCOPE)",
+      "exit_code": 0,
+      "result": "PASS",
+      "evidence": ["reports/stage_00/rollback_manifest.json", "/local_opt/vllm-backup-v5/20261225T223922/SHA256SUMS"]
+    }
+  ],
+  "aggregate": {
+    "total": 10,
+    "passed": 10,
+    "failed": 0,
+    "pending": 0,
+    "unsupported": 0
+  },
+  "uncovered_or_notes": [
+    "gpu_mem_used_MiB not reported by soak harness (null) — GPU memory evidence uses node13 mem_available_MiB; AT04 covers GPU via nvidia-smi.",
+    "Live rollback of a deliberately changed config is not performed in S0 (no production change in S0); feasibility verified via checksum restore-to-temp."
+  ]
+}

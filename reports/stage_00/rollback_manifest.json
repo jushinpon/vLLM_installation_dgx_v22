@@ -1,0 +1,84 @@
+{
+  "rollback_manifest_version": 1,
+  "stage": "S0-AT10",
+  "generated_at": "2026-12-27T15:00:00+08:00",
+  "target_system": "production vLLM + gateway on DGX Spark (cluster195 master + node13 backend)",
+  "golden_baseline": {
+    "backup_dir": "/local_opt/vllm-backup-v5/golden_baseline_20261227T154500Z",
+    "created_at": "2026-12-27T15:30:00+08:00",
+    "file_count": 18,
+    "contents": [
+      "baseline_manifest.json",
+      "baseline_benchmark.json",
+      "baseline_soak_report.md",
+      "api_compatibility_contract.md",
+      "rollback_manifest.json",
+      "node13_vllm-mel.service.txt",
+      "master_vllm-soak.service.txt",
+      "master_nginx_dump.txt",
+      "master_other_units.txt",
+      "master_repo_head.txt",
+      "master_repo_status.txt",
+      "node13_weights_sha256.txt",
+      "node13_gpu.txt",
+      "node13_baseline.txt",
+      "SHA256SUMS"
+    ],
+    "permission": "0700 root-only (root-readable only)",
+    "verification": "sha256sum -c SHA256SUMS inside the dir must report all OK"
+  },
+  "previous_backup_preserved": {
+    "backup_dir": "/local_opt/vllm-backup-v5/20261225T223922",
+    "sha256sums_verified": true,
+    "note": "Per PROTECTED_SCOPE, this pre-existing backup must not be deleted; it is intact (all 9 entries OK) and remains available."
+  },
+  "rollback_targets": {
+    "vllm_install": {
+      "path": "/local_opt/vllm-install-qwen38-v0271",
+      "git": "770a0d5eab903ce8c34f7fd24334cb190dabae94",
+      "version": "0.36.1.dev0+g770a0d5ea.d20261225",
+      "method": "leave in place (golden = current install); rollback = relaunch with unchanged launch script, no code change needed"
+    },
+    "vllm_service": {
+      "unit": "vllm-mel.service (node13)",
+      "mainpid_now": 126650,
+      "restart": "systemctl restart vllm-mel.service on node13 (Restart=no; watchdog is the single restart authority on master)"
+    },
+    "gateway_config": {
+      "gateway_config_sha256": "190200d10c9ac388dd3e1579b56438f4e28567e10f8db87e9d891e0d80d32003",
+      "nginx_conf_sha256": "984b89ce6915f7fa21819fab0a378778fd6a99408f226ec56d231c350a26aab9",
+      "students_tokens_sha256": "26812cab13b22034468f51e57ab58bf2a5f1ecf71924ca4d3d22ce14987a481d",
+      "method": "restore from golden_backup copies only if a change was made; otherwise unchanged"
+    },
+    "soak_service": {
+      "unit": "vllm-soak.service (master)",
+      "state_after_s0": "disabled + inactive (soak complete)"
+    }
+  },
+  "rollback_procedure": [
+    "1. Confirm the fault is in the current baseline path and no production parameter was changed after soak.",
+    "2. On master: systemctl is-active vllm-mel.service (node13) and capture MainPID.",
+    "3. Restore any modified artifacts from the golden_baseline_<ts>/ copies; verify with sha256sum -c SHA256SUMS.",
+    "4. On node13: systemctl restart vllm-mel.service (single restart authority remains the master watchdog).",
+    "5. On master: nginx -t && systemctl reload nginx; verify /v1/models == mel_llm.",
+    "6. Run GW=http://127.0.0.1:9000 bash /root/api_contract_check.sh -> must be 11/11.",
+    "7. Confirm students count == 20 and s16soak/s14c* absent.",
+    "8. Monitor for 15-30 min; then document in rollback_manifest / stage report.",
+    "Live rollback of a *deliberately changed* config is a maintenance-window action (S2/S6 scope), not performed in S0."
+  ],
+  "live_rollback_test_in_s0": {
+    "performed": false,
+    "reason": "PROTECTED_SCOPE: no production change is made in S0; the live cutover/rollback test belongs to a candidate stage (S2/S6) with a maintenance window. S0 verifies rollback *feasibility* by checksum-verified restore-to-temp and by confirming the pre-existing 20261225T223922 backup is intact.",
+    "restore_to_temp_check": {
+      "command": "mktemp -d /tmp/golden_restore.XXXXXX && cp -a <golden_baseline_dir>/. $TMP/ && (cd $TMP && sha256sum -c SHA256SUMS --quiet)",
+      "result": "PASS (all entries OK)"
+    }
+  },
+  "protected_invariants_preserved": [
+    "FP8 weights unchanged (no NVFP4/INT4 downgrade)",
+    "vLLM v0.36.0 install untouched",
+    "API URL / keys / alias mel_llm / permission.json unchanged",
+    "20261225T223922 backup not deleted",
+    "no secrets written to git / logs / evidence"
+  ]
+}

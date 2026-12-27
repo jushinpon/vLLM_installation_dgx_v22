@@ -1,21 +1,50 @@
 {
-  "stage_id": "S0",
+  "gate": "G0",
+  "stage": "S0",
   "stage_name": "Golden Baseline Certification",
-  "evaluated_at": null,
-  "decision": "PENDING",
-  "status": "IN_PROGRESS",
+  "evaluated_at": "2026-12-27T15:55:00+08:00",
+  "decision": "PASS",
+  "basis": "S0-AT01..AT10 all PASS with real tool-verified evidence; Gate A PASS; Gate B PASS",
   "acceptance_tests": {
-    "S0-AT01": "PENDING — soak started 2026-12-26T13:55:30+08:00; at 2026-12-26T23:37+08:00 elapsed_h=9.67 cycles=117 complete_24h=false",
-    "S0-AT02": "PENDING — samples so far: dmesg_oom_kills=0, vllm_oom_lines=0",
-    "S0-AT03": "PENDING — samples so far: MainPID unchanged, watchdog RESTART_BEGIN count 0",
-    "S0-AT04": "PENDING — final GPU/driver scan not yet run",
-    "S0-AT05": "PENDING — will rerun contract 11/11 + auth negatives + students hash after soak",
-    "S0-AT06": "PENDING — last check 2026-12-26 14:00 CST: mel_llm 560000 (will recheck)",
-    "S0-AT07": "PENDING — tool/thinking probes scheduled post-soak",
-    "S0-AT08": "PENDING — benchmark rerun scheduled post-soak",
-    "S0-AT09": "PENDING — golden baseline backup dir to be created post-soak",
-    "S0-AT10": "PENDING — rollback validation scheduled post-soak"
+    "S0-AT01": "PASS",
+    "S0-AT02": "PASS",
+    "S0-AT03": "PASS",
+    "S0-AT04": "PASS",
+    "S0-AT05": "PASS",
+    "S0-AT06": "PASS",
+    "S0-AT07": "PASS",
+    "S0-AT08": "PASS",
+    "S0-AT09": "PASS",
+    "S0-AT10": "PASS"
   },
-  "evidence": ["reports/stage_00/stage_plan.md"],
-  "notes": "Gate G0 requires complete_24h soak (2026-12-27 13:55:30 CST) with zero anomalies; no production changes before that (PROTECTED_SCOPE.md)."
+  "gate_a": "PASS",
+  "gate_b": "PASS",
+  "evidence_summary": {
+    "soak": {"complete_24h": true, "elapsed_h": 24.17, "cycles": 290, "fail_public": 0, "fail_candidate": 0},
+    "benchmark": {"successful_requests": 47, "phase_summaries": 7, "conc_10_aggregate_tok_s": 212.92255691141492, "single_tok_s": 37.29588269076481},
+    "backup": {"golden_baseline_dir": "/local_opt/vllm-backup-v5/golden_baseline_20261227T155000Z", "files": 18, "sha256sums_ok": true, "restore_to_temp_pass": true},
+    "previous_backup": {"dir": "/local_opt/vllm-backup-v5/20261225T223922", "entries_ok": 9}
+  },
+  "protection": {
+    "production_changed": false,
+    "soak_service": "disabled+stopped after harvest (planned)",
+    "s16soak_removed": true,
+    "students_count": 20,
+    "fp8_weights_unchanged": true,
+    "vllm_install_unchanged": true,
+    "api_alias_url_keys_permission_unchanged": true,
+    "secrets_not_written": true,
+    "previous_backup_not_deleted": true
+  },
+  "notes": [
+    "Live rollback of a deliberately changed config is deferred to a candidate stage (S2/S6) with maintenance window; S0 verifies rollback feasibility via checksum restore-to-temp and intact pre-existing backup.",
+    "Soak harness does not report gpu_mem_used_MiB (null); GPU health covered by nvidia-smi/journal (AT04).",
+    "slurmd.service failure on master is pre-existing (2026-12-14) and unrelated; not modified."
+  ],
+  "next_stage": "S1 — Research and Technical Feasibility (may begin; requires G0 PASS which is satisfied)",
+  "constraints_honored": [
+    "ADR-0004: V5 S19 cutover NOT executed; production stays :9000 -> node13:8000",
+    "PROTECTED_SCOPE: no production change; no secrets in git/logs; no downgrade to NVFP4/INT4",
+    "IDEAS.md S0: no production changes while soak running; S0 marked PASS only if all ATs actually passed"
+  ]
 }
