@@ -91,3 +91,14 @@ TOKENS_PER_SECOND_REPORT.md CUTOVER_PLAN.md.
 - gate state: `curl -s http://127.0.0.1:8009/_admission/state`
 - gate log: `journalctl -u admission-gate.service`
 - bench: `python3 scripts/s14_benchmark.py all` (needs s14c1..10 synthetic students — see scripts/stage_helpers/s14_run.sh)
+
+## 2026-12-27 16:45 CST — S0 + S1 COMPLETE (fp8_optimization)
+
+- S16 soak harvested: complete_24h true, 290/290 cycles, 0 public/candidate failures, 0 OOM, 0 watchdog restarts, single MainPID 126650. vllm-soak.service disabled+stopped; s16soak removed; students back to 20.
+- S0 PASS (G0): baseline_manifest.json (v2 COMPLETE), baseline_benchmark.json (S14 rerun: single 37.3 / c10 212.9 tok/s, 47 ok requests), baseline_soak_report.md, api_compatibility_contract.md (11/11 + tool/thinking probes), rollback_manifest.json, test_results.json (10/10), review_report.md, gate_decision.json, stage_report.md; raw_logs/ (s14_results.jsonl, weights_sha256.txt).
+- Golden baseline backup: /local_opt/vllm-backup-v5/golden_baseline_20261227T155000Z (18 files, SHA256SUMS OK, restore-to-temp PASS). Pre-existing 20261225T223922 verified intact (9/9), not deleted.
+- S1 PASS (G1): research_report.md, verified_sources.json (7 official + 5 community, all opened via ego-lite mel_ai Profile 5; YouTube g8m6e0VrgLE verified), compatibility_matrix.md, risk_register.md (R1-R5), prototype_plan.md (P1-P4), SPEC.md, tickets/, adr/ (ADR-0008..0011).
+- ADRs: 0008 no candidate promoted; 0009 MTP/DFlash2 = available methods, live acceptance deferred to S2/S4; 0010 SGLang isolated prototype only; 0011 third-party kernels R3/R4 at best, R5 never prod.
+- FP8_TASK_STATE.json: current_stage S1, S0 PASS, S1 PASS. Branch v5-stage-gated @ a909f79 pushed to GitHub.
+- Production unchanged: :9000 contract 11/11, 20 students, vllm-mel active (126650), soak inactive. Not run per scope: V5 S17/S19, S2+ execution.
+- Master /home/vLLM_installation_dgx_v22 has reports/stage_00 + reports/stage_01 added (new files); master checkout is on branch main (older layout).
