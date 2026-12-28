@@ -49,7 +49,7 @@ Reuse and improve existing working functionality; this is a brownfield repo.
   max concurrency 7.30x at 320K). `--gpu-memory-utilization 0.75`, `--max-num-seqs 10`,
   `--max-num-batched-tokens 16384`, `--kv-cache-dtype fp8`, prefix caching + chunked prefill,
   `--moe-backend triton`, `--tool-call-parser qwen4`, `--reasoning-parser qwen4`.
-- Client note: `reasoning_effort` ∈ {xhigh,high,low,off}; never send `enable_thinking=false` together with `reasoning_effort=high` (400).
+- Client note: gateway path = nginx :9000 -> mel-normalizer 127.0.0.1:8010 (systemd mel-normalizer.service) -> node13:8000; the shim maps OpenAI reasoning_effort values (minimal->low, medium->high, max->xhigh, off->none) and resolves enable_thinking conflicts (enable_thinking wins). Direct node13 calls follow native vLLM rules (none|low|high|xhigh; 400 on conflict).
 - **Deploy only through the repo pipeline** — do NOT hand-edit the node13 launcher:
   on master `cd /home/vLLM_installation_dgx_v22 && bash deploy_qwen4_35b_a3b.sh --all`
   (defaults: `MAX_MODEL_LEN=320000`, `SPEC_METHOD=qwen4_exp_mtp`, `SPEC_TOKENS=1`).

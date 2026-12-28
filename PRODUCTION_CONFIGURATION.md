@@ -34,7 +34,7 @@ MTP: mean acceptance length ~1.74 (bench), draft acceptance ~74% on real prompts
 - API contract at :9000: 11/11 PASS; probes (chat, 391, tool call, thinking, streaming, JSON mode) PASS
 
 ## Gateway / supervision
-- master nginx :9000 -> node13:8000
+- master nginx :9000 -> mel-normalizer 127.0.0.1:8010 -> node13:8000 (systemd `mel-normalizer.service`, installed 2026-12-28 21:01 CST; gateway_config upstream_host/upstream_port)
 - watchdog: `/usr/local/sbin/vllm_qwen35b_watchdog.sh` via `/etc/cron.d/vllm_qwen35b_watchdog` (every 2 min);
   its restart profile now carries `--max-model-len=320000 --speculative-method=qwen4_exp_mtp --num-speculative-tokens=1`
   (reinstalled 2026-12-28 01:44; backup `/root/codex_backups_vllm_watchdog/20261228_014455`), PROBE_OK
@@ -58,5 +58,5 @@ Repo files must stay byte-identical to `/home/vLLM_installation_dgx_v22`.
 - Decisions: `DECISIONS.md` ADR-0012 (A2 adopted), ADR-0013 (320K + repo-pipeline deploy).
 
 ## Client notes (reasoning / images)
-- `reasoning_effort` accepts only `xhigh|high|low|off`; do NOT combine `chat_template_kwargs.enable_thinking=false` with `reasoning_effort=high` (vLLM returns 400 conflict).
+- `reasoning_effort` via the gateway accepts `none|low|high|xhigh` directly; `minimal/medium/max/off` are rewritten by mel-normalizer (low/high/xhigh/none); a conflict with `chat_template_kwargs.enable_thinking` is resolved (enable_thinking wins). Direct to node13:8000 the native vLLM rule still applies (only none|low|high|xhigh + 400 on conflict).
 - Images: send OpenAI-style `image_url` parts; limit 8 images/prompt.

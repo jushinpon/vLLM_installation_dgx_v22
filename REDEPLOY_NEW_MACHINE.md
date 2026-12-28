@@ -183,6 +183,28 @@ these were set manually, no script in this repo does it.)
 Re-issue tokens per student and give them to the users through a private
 channel (they are never in git or chat logs).
 
+#### Step 5b — reasoning_effort compatibility shim (mel-normalizer)
+
+Clients send OpenAI reasoning values (minimal/medium/max/off) and conflicting
+`enable_thinking` combinations; vLLM's Qwen4 renderer answers 400 for those.
+Install the master-side shim so the gateway accepts them (nginx reload only, no
+vLLM restart):
+
+```bash
+cd /home/vLLM_installation_dgx_v22
+bash scripts/gateway/install_reasoning_normalizer.sh
+#  - installs /usr/local/sbin/mel_reasoning_normalizer.py + systemd mel-normalizer.service
+#    (127.0.0.1:8010 -> node13:8000, Restart=always)
+#  - writes upstream_host=127.0.0.1 / upstream_port=8010 into gateway_config.json
+#  - regenerates + reloads nginx (upstream becomes 127.0.0.1:8010)
+python3 /home/vLLM_installation_dgx_v22/scripts/gateway/test_reasoning_normalizer.py   # expect RESULT: PASS
+bash scripts/gateway/install_reasoning_normalizer.sh --revert   # rollback to direct node13:8000
+```
+
+Mapping: minimal->low, medium->high, max->xhigh, off->none; unknown/non-string
+values dropped; with both knobs present `enable_thinking` wins (false -> none,
+true + none -> high). Everything else passes through unchanged.
+
 ### Step 6 — Deploy the backend + watchdog (repo pipeline)
 
 ```bash

@@ -79,8 +79,10 @@ sub generate_nginx_config {
     my $cfg = read_config();
     my $students = read_students();
 
-    my $backend_host = $cfg->{backend_host} || 'node13';
-    my $backend_port = $cfg->{backend_port} || 8000;
+    # upstream_host/upstream_port (optional) override the nginx upstream, e.g.
+    # to route through the mel-normalizer reasoning_effort shim on 127.0.0.1:8010.
+    my $backend_host = $cfg->{upstream_host} || $cfg->{backend_host} || 'node13';
+    my $backend_port = $cfg->{upstream_port} || $cfg->{backend_port} || 8000;
     my $gw_port      = $cfg->{gateway_port} || 9000;
     my $public_model = $cfg->{public_model_name} || 'mel_llm';
     my $rpm_limit    = $cfg->{rpm_limit} || 60;
@@ -251,8 +253,8 @@ sub nginx_sys {
 
 sub show_status {
     my $cfg = read_config();
-    my $backend_host = $cfg->{backend_host} || 'node13';
-    my $backend_port = $cfg->{backend_port} || 8000;
+    my $backend_host = $cfg->{upstream_host} || $cfg->{backend_host} || 'node13';
+    my $backend_port = $cfg->{upstream_port} || $cfg->{backend_port} || 8000;
     my $gw_port = $cfg->{gateway_port} || 9000;
 
     print "=== nginx status ===\n";
@@ -265,7 +267,7 @@ sub show_status {
 
     print "\n=== Backend health ===\n";
     my $health = `curl -s -o /dev/null -w '%{http_code}' http://$backend_host:$backend_port/health 2>/dev/null`;
-    print "node13:$backend_port: HTTP $health\n";
+    print "$backend_host:$backend_port: HTTP $health\n";
 
     print "\n=== Gateway health ===\n";
     my $gw_health = `curl -s http://127.0.0.1:$gw_port/healthz 2>/dev/null`;

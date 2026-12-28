@@ -22,6 +22,8 @@ my %OPT = (
     backend_ssh_user       => 'root',
     backend_bind_host      => '0.0.0.0',
     gateway_port           => 9000,
+    gateway_upstream_host  => '',
+    gateway_upstream_port  => '',
     model_id               => '/local_opt/vllm-models/Qwen-Qwen4-35B-A3B-FP8',
     served_model_name      => 'mel_llm',
     public_model_name      => 'mel_llm',
@@ -729,6 +731,13 @@ sub write_gateway_config {
         version                => 191,
         hostname               => 'master',
     );
+    # Optional nginx upstream override (e.g. the mel-normalizer on 127.0.0.1:8010):
+    # explicit options win; otherwise preserve whatever the current config has.
+    my $prev_cfg = read_config();
+    my $up_host = $OPT{gateway_upstream_host} || $prev_cfg->{upstream_host} || '';
+    my $up_port = $OPT{gateway_upstream_port} || $prev_cfg->{upstream_port} || '';
+    $cfg{upstream_host} = $up_host if $up_host;
+    $cfg{upstream_port} = $up_port + 0 if $up_port =~ /^\d+$/;
     make_path(dirname($GATEWAY_CONFIG));
     open my $fh, '>', $GATEWAY_CONFIG or die "Cannot write $GATEWAY_CONFIG: $!\n";
     print $fh JSON::PP->new->pretty->encode(\%cfg);

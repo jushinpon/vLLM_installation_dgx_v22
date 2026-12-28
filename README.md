@@ -70,6 +70,12 @@ Measured performance (same harness, GB10):
                        └──────┬──────┘  limit_req 60 r/min, limit_conn 4 (2/4/6 tiers)
                               │ proxy_pass
                               ▼
+                       ┌─────────────────┐
+                       │  mel-normalizer │  master 127.0.0.1:8010 (systemd mel-normalizer.service)
+                       │  (reasoning     │  maps OpenAI reasoning_effort values + resolves
+                       │   shim)         │  enable_thinking conflicts; forwards everything else
+                       └────────┬────────┘
+                                ▼
                        ┌─────────────┐
                        │  vLLM V1    │  node13 :8000 (systemd vllm-mel.service)
                        │  :8000      │  A2: MTP-1, 320K, FP8 KV, vision on
@@ -78,6 +84,7 @@ Measured performance (same harness, GB10):
 ```
 
 - **nginx** is the only student-facing auth/limit layer; tokens are sha256-hashed in the map, raw tokens live in `/local_opt/lab-vllm-gateway/config/students_tokens.json` (0600, never committed).
+- **mel-normalizer** (master, `127.0.0.1:8010`, systemd `mel-normalizer.service`, source `scripts/gateway/mel_reasoning_normalizer.py`, installed by `scripts/gateway/install_reasoning_normalizer.sh`, revert with `--revert`) normalizes `reasoning_effort` (`minimal->low`, `medium->high`, `max->xhigh`, `off->none`; unknown values dropped) and resolves `enable_thinking` vs `reasoning_effort` conflicts (enable_thinking wins). nginx upstream is set by `upstream_host`/`upstream_port` in `gateway_config.json`; the shim forwards everything else unchanged (SSE streaming, tools, images, errors).
 - **vLLM** is reached only from the master (candidate Bifrost path on `:8008`/`:8009`/`:8081` exists but is **not** in the production path — ADR-0004).
 - **Watchdog** is the only automatic restart authority; a maintenance marker suppresses it during planned restarts.
 
@@ -181,9 +188,13 @@ perl deploy_nginx_gateway_v022_qwen35b.pl set-student-limits --student-id=ID --r
 ### Client notes
 
 - Alias is `mel_llm`; no client-side URL/key changes when the backend profile changes.
-- `reasoning_effort` accepts only `xhigh|high|low|off`. Never combine
-  `chat_template_kwargs.enable_thinking=false` with `reasoning_effort=high`
-  (vLLM returns 400 conflict).
+- `reasoning_effort`: through the gateway the OpenAI values are accepted -
+  `minimal->low`, `medium->high`, `max->xhigh`, `off->none` are rewritten by the
+  mel-normalizer; `none/low/high/xhigh` pass unchanged. When both
+  `chat_template_kwargs.enable_thinking` and `reasoning_effort` are sent,
+  enable_thinking wins (false -> effort none, true + effort none -> high).
+  (Direct to node13:8000 without the shim, vLLM itself still accepts only
+  `none|low|high|xhigh` and rejects conflicts with 400.)
 - Images: send OpenAI-style `image_url` content parts; max 8 images per prompt.
 - Sending vision tokens with `--language-model-only` (text-only) returns
   `400 At most 0 image(s) may be provided`.
