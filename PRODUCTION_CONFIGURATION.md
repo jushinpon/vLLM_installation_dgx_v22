@@ -18,7 +18,7 @@
 - `--max-model-len 320000 --max-num-batched-tokens 16384 --max-num-seqs 10`
 - `--kv-cache-dtype fp8 --enable-prefix-caching --enable-chunked-prefill`
 - `--reasoning-parser qwen4 --enable-auto-tool-choice --tool-call-parser qwen4`
-- `--no-language-model-only --limit-mm-per-prompt '{"image":4}' --moe-backend triton` (multimodal/vision ENABLED 2026-12-28 10:13 CST)
+- `--no-language-model-only --limit-mm-per-prompt '{"image":8}' --moe-backend triton` (multimodal/vision ENABLED 2026-12-28 10:13 CST)
 - **`--spec-method qwen4_exp_mtp --spec-tokens 1`** (Qwen4 native MTP speculative decoding = A2)
 
 Measured at startup: model load 37.4 GiB (incl. vision tower), available KV 29.68 GiB → GPU KV cache 2,258,934 tokens,
@@ -59,4 +59,4 @@ Repo files must stay byte-identical to `/home/vLLM_installation_dgx_v22`.
 
 ## Client notes (reasoning / images)
 - `reasoning_effort` accepts only `xhigh|high|low|off`; do NOT combine `chat_template_kwargs.enable_thinking=false` with `reasoning_effort=high` (vLLM returns 400 conflict).
-- Images: send OpenAI-style `image_url` parts; limit 4 images/prompt.
+- Images: send OpenAI-style `image_url` parts; limit 8 images/prompt.

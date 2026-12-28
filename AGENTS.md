@@ -43,7 +43,7 @@ Reuse and improve existing working functionality; this is a brownfield repo.
   `--spec-method qwen4_exp_mtp --spec-tokens 1` (Qwen4 native MTP speculative decoding).
   Measured: single-user decode 51.7 tok/s vs 38.25 baseline (+35%); 3 x 2h soak, 0 failures;
   probes PASS; concurrency aggregate noisy (no claim).
-- Multimodal/vision ENABLED (2026-12-28): `--no-language-model-only --limit-mm-per-prompt '{"image":4}'`
+- Multimodal/vision ENABLED (2026-12-28): `--no-language-model-only --limit-mm-per-prompt '{"image":8}'`
   (model load 37.4 GiB incl. vision tower; KV 2,258,934 tokens / 7.06x at 320K).
 - `--max-model-len 320000` (owner 2026-12-28; native model max 1,048,576; KV pool 2,336,568 tokens,
   max concurrency 7.30x at 320K). `--gpu-memory-utilization 0.75`, `--max-num-seqs 10`,

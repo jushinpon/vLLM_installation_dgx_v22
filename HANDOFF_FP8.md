@@ -20,7 +20,7 @@ DGX Spark Qwen4-35B-A3B FP8 high-stability/high-throughput optimization (IDEAS.m
 
 ## UPDATE 2026-12-28 10:20 CST — multimodal enabled; docs updated
 
-- Production now: A2 (MTP-1) + max-model-len 320000 + **vision enabled** (`--no-language-model-only --limit-mm-per-prompt '{"image":4}'`), deployed via repo pipeline (`deploy_qwen4_35b_a3b.sh --all`, repo defaulted to multimodal).
+- Production now: A2 (MTP-1) + max-model-len 320000 + **vision enabled** (`--no-language-model-only --limit-mm-per-prompt '{"image":8}'`), deployed via repo pipeline (`deploy_qwen4_35b_a3b.sh --all`, repo defaulted to multimodal).
 - Verified: vision warmup OK, model load 37.4 GiB, KV 2,258,934 tokens / 7.06x @320K, image through :9000 -> "Blue" (correct), contract 11/11, probes PASS, bench c1 52.37 tok/s.
 - Repo: deploy_qwen4_35b_a3b.sh (multimodal args), manage_lab_...pl (no duplicate --limit-mm-per-prompt in watchdog template), docs updated (PRODUCTION_CONFIGURATION, AGENTS.md, DECISIONS ADR-0014, MEMORY_BUDGET, OOM_PREVENTION).
 - Client note: reasoning fails with 400 when `chat_template_kwargs.enable_thinking=false` and `reasoning_effort=high` are sent together (Hermes config `mel_vllm-fast` provider sets enable_thinking false) - use mel_vllm-reasoning or drop enable_thinking.

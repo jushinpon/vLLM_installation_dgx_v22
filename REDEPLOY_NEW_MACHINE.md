@@ -39,7 +39,7 @@ vllm serve /local_opt/vllm-models/Qwen-Qwen4-35B-A3B-FP8 \
   --kv-cache-dtype fp8 --enable-prefix-caching --enable-chunked-prefill \
   --reasoning-parser qwen4 --enable-auto-tool-choice --tool-call-parser qwen4 \
   --spec-method qwen4_exp_mtp --spec-tokens 1 \
-  --no-language-model-only --limit-mm-per-prompt '{"image":4}'
+  --no-language-model-only --limit-mm-per-prompt '{"image":8}'
 ```
 
 ## 2. Prerequisites
@@ -265,7 +265,7 @@ cp -a /usr/local/sbin/vllm_qwen35b_watchdog.sh /root/ 2>/dev/null || true
 2. **`qwen4_exp_mtp` must be in the deployer allowlist** (`deploy_vllm4dgx_v022_qwen35b.pl`, the `speculative-method` validator). Without it a redeploy or a watchdog restart fails or silently drops back to no speculative decoding.
 3. **The manager/watchdog templates must not emit empty flags** (`--speculative-method=""`, `--limit-mm-per-prompt=""`, `--default-chat-template-kwargs=""`). They once did and clobbered the profile; they are fixed — if you edit those templates, keep the pass-through guards.
 4. **CRLF breaks the shell entry point**: `deploy_qwen4_35b_a3b.sh: line 6: set: pipefail\r: invalid option name`. Keep all `*.sh` LF (clone with `core.autocrlf=input` or `false`; convert with `python … newline='\n'`).
-5. **`--language-model-only` kills vision** (`400 At most 0 image(s) may be provided`). The manager's own default is still text-only (`language_model_only => 1`); only `deploy_qwen4_35b_a3b.sh` passes `--no-language-model-only --limit-mm-per-prompt '{"image":4}'`. If you invoke the manager directly, pass those two flags.
+5. **`--language-model-only` kills vision** (`400 At most 0 image(s) may be provided`). The manager's own default is still text-only (`language_model_only => 1`); only `deploy_qwen4_35b_a3b.sh` passes `--no-language-model-only --limit-mm-per-prompt '{"image":8}'`. If you invoke the manager directly, pass those two flags.
 6. **`reasoning_effort`**: only `xhigh|high|low|off`. `enable_thinking=false` + `reasoning_effort=high` returns `400 conflict thinking settings`; `'minimal'` returns `400 unsupported reasoning_effort`.
 7. **Single GPU**: no other LLM may hold the GB10; stop candidates/servers before deploying (the manager has `force-kill-backend` if a previous vLLM is wedged).
 8. **`max-model-len` is clamped by the model's `max_position_embeddings`** (1,048,576) unless `--vllm-allow-long-max-model-len` is given; 320000 fits natively.

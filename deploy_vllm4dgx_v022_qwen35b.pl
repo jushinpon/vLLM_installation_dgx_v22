@@ -21,7 +21,7 @@ use Fcntl qw(:flock);
 #   readiness. It now supports multimodal settings for Qwen3.6 A3B, including:
 #
 #     --no-language-model-only
-#     --limit-mm-per-prompt='{"image":4}'
+#     --limit-mm-per-prompt='{"image":8}'
 #
 # Important:
 #   - The default enables multimodal input with at most four images per prompt.
@@ -62,7 +62,7 @@ my %OPT = (
 
     # New multimodal controls.
     language_model_only          => 0,
-    limit_mm_per_prompt          => '{"image":4}',
+    limit_mm_per_prompt          => '{"image":8}',
     media_io_kwargs              => '',
     allowed_local_media_path     => '',
     allowed_media_domains        => '',
@@ -308,7 +308,7 @@ Important multimodal options:
   --no-language-model-only
       Do not pass --language-model-only. Required for image/video/audio input.
 
-  --limit-mm-per-prompt='{"image":4}'
+  --limit-mm-per-prompt='{"image":8}'
       Allow and limit multimodal inputs per prompt. For example image=1.
 
   --allowed-local-media-path=/local_opt/vllm-media
@@ -345,7 +345,7 @@ Examples:
       --reasoning-parser=qwen3 \
       --disable-thinking \
       --no-language-model-only \
-      --limit-mm-per-prompt='{"image":4}'
+      --limit-mm-per-prompt='{"image":8}'
 USAGE
 }
 
