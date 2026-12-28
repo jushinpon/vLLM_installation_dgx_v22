@@ -173,6 +173,35 @@ server {
     proxy_read_timeout    ${hard_to}s;
     proxy_send_timeout    ${hard_to}s;
 
+    # JSON (OpenAI-style) bodies for gateway-level errors so Hermes / OpenAI SDK
+    # clients surface a readable message instead of nginx's default HTML page.
+    error_page 413 = \@gw_413;
+    error_page 429 = \@gw_429;
+    error_page 502 = \@gw_502;
+    error_page 504 = \@gw_504;
+
+    location \@gw_413 {
+        internal;
+        default_type application/json;
+        return 413 '{"error":{"message":"request body too large (limit 100 MB)","type":"invalid_request_error","param":null,"code":413}}';
+    }
+    location \@gw_429 {
+        internal;
+        default_type application/json;
+        add_header Retry-After 5 always;
+        return 429 '{"error":{"message":"gateway rate or concurrency limit reached; retry after a few seconds","type":"rate_limit_error","param":null,"code":429}}';
+    }
+    location \@gw_502 {
+        internal;
+        default_type application/json;
+        return 502 '{"error":{"message":"model backend unavailable; retry shortly","type":"api_error","param":null,"code":502}}';
+    }
+    location \@gw_504 {
+        internal;
+        default_type application/json;
+        return 504 '{"error":{"message":"model backend timed out; request may be too long, try again","type":"api_error","param":null,"code":504}}';
+    }
+
     location = /healthz {
         access_log off;
         default_type application/json;
@@ -180,9 +209,10 @@ server {
     }
 
     location = /metrics {
+        default_type application/json;
         if (\$gw_student_id = "") {
             add_header WWW-Authenticate 'Bearer realm="vllm-gateway-metrics"' always;
-            return 401 '{"error":"missing or invalid token"}';
+            return 401 '{"error":{"message":"missing or invalid token","type":"authentication_error","param":null,"code":401}}';
         }
 
         proxy_pass $backend/metrics;
@@ -196,9 +226,10 @@ server {
     }
 
     location /v1/ {
+        default_type application/json;
         if (\$gw_student_id = "") {
             add_header WWW-Authenticate 'Bearer realm="vllm-gateway"' always;
-            return 401 '{"error":"missing or invalid token"}';
+            return 401 '{"error":{"message":"missing or invalid token","type":"authentication_error","param":null,"code":401}}';
         }
 
         limit_req zone=gw_rl burst=20 nodelay;

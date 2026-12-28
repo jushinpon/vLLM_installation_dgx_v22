@@ -83,15 +83,44 @@ without the command output + timestamp).
 | G6 | gateway components | `systemctl is-active mel-normalizer nginx`; `grep 'proxy_pass http' /etc/nginx/conf.d/vllm-gateway.conf` | both active; nginx upstream is `127.0.0.1:8010` (normalizer in path); `nginx -t` OK |
 | G7 | no silent outage | nginx access log status count around the change; `curl -s http://127.0.0.1:9000/healthz` | 0 new 502 during the change; healthz 200 |
 | G8 | runtime matches intent | running vLLM cmdline shows `--spec-method qwen4_exp_mtp --spec-tokens 1 --limit-mm-per-prompt '{"image":8}' --max-model-len 320000`; startup log `Model loading took 37.4 GiB`, `GPU KV cache size: 2,258,934 tokens / 7.06x` (approx) | matches the agreed profile |
+| G9 | client parameter compatibility | `python3 scripts/gateway/test_client_compat.py` | `RESULT: PASS` — developer role, `max_completion_tokens`, `stream_options.include_usage`, wrong model → 404 JSON, content list, `n=2` → 400, empty messages → 400, invalid JSON → 400, `max_tokens>320000` → 400, `stop`, `top_k/min_p/repetition_penalty`, `parallel_tool_calls` |
+| G10 | gateway error bodies are OpenAI JSON | `python3 scripts/gateway/test_error_responses.py --skip-burst` | `RESULT: PASS` — 401 on `/v1/models` and `/metrics` (application/json + error.message), 413 over 100 MB → JSON |
 
 One-command runner (runs G1–G8, prints PASS/FAIL per gate, exit 0 only if all pass):
 
 ```bash
 cd /home/vLLM_installation_dgx_v22 && bash scripts/gateway/run_release_gates.sh
-# expects: GATES: PASS=8 FAIL=0
+# expects: GATES: PASS=10 FAIL=0
 ```
 
-Current status (2026-12-28, last run): `GATES: PASS=8 FAIL=0`.
+G7 counts 502s AFTER the last watchdog PROBE_OK (`502_since_last_PROBE_OK=0`):
+502s that occur while the backend is deliberately restarted are downtime, not
+a silent failure — record them separately in the change note.
+
+Extended post-deployment sequence (heavier; run in a low-traffic window):
+
+```bash
+cd /home/vLLM_installation_dgx_v22 && bash scripts/gateway/run_extended_tests.sh
+```
+
+- T2 error bodies incl. 429 burst (`test_error_responses.py`), T3 concurrency /
+  same-token cap 429 / abort frees slot / nginx reload during stream
+  (`scripts/benchmark/concurrency_and_abort_test.py`), T4 long-context ladder
+  50K→300K + 4×100K concurrent (`scripts/benchmark/long_context_ladder_test.py`),
+  T5 resilience drills (`scripts/gateway/resilience_drill.sh`), T7 short mixed
+  soak (`scripts/benchmark/soak_smoke.py --duration 600`).
+- T1 (Hermes client side, run from the workstation): `hermes -z "Reply exactly with: HERMES_OK" --provider custom:mel_vllm-reasoning --reasoning high|none`, the same with `custom:mel_vllm-fast`, a tool loop `hermes --yolo -t terminal -z "Use the terminal tool to run: echo OK"`, and `hermes chat -q "What single color is this image?" --oneshot --image <png> --provider custom:mel_vllm-reasoning --reasoning high`.
+- T6 (redeploy idempotency): `bash deploy_qwen4_35b_a3b.sh --all` then
+  `run_release_gates.sh` → gateway_config `upstream_host/upstream_port` must stay
+  `127.0.0.1/8010` and mel-normalizer must stay active.
+- T7 monitoring: `/etc/cron.d/vllm_gateway_synthetic` runs
+  `gateway_synthetic_probe.sh` every 5 min (healthz, chat, medium effort, stream,
+  1 image); failures append to `/var/log/vllm_gateway_synthetic_failures.log`.
+
+Results after the 2026-12-28 rollout: G1–G10 PASS; T1–T7 run the same evening
+(see DECISIONS ADR-0018 for the measured numbers and the one weakness found:
+kill -9 without pre-set fail_count needs 3 watchdog ticks (~6 min) before restart
+starts — crash recovery is not instant; planned restarts are ~2.5 min).
 
 Incident-derived rules (from 2026-12-28; do not repeat):
 

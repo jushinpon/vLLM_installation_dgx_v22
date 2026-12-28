@@ -67,14 +67,18 @@ else
 fi
 
 # ---------- G7 no silent outage ----------
+# Count 502s AFTER the last watchdog PROBE_OK (i.e. after the backend was last
+# seen healthy through nginx). 502s during a planned restart window are
+# expected downtime and reported separately by the caller; the gate fails only
+# when 502s continue after the service is back.
 G7a=$(curl -s -o /dev/null -w '%{http_code}' -m 5 http://127.0.0.1:9000/healthz || true)
-THRESH=$(date -d '5 minutes ago' +%Y-%m-%dT%H:%M 2>/dev/null || true)
+G7t=$(grep 'PROBE_OK' /var/log/vllm_qwen35b_watchdog.log 2>/dev/null | tail -1 | sed -E 's/^\[([0-9-]+) ([0-9:]+) CST\].*/\1T\2/')
 G7b=0
-if [ -n "$THRESH" ] && [ -f /var/log/nginx/vllm-gateway-access.log ]; then
-  G7b=$(awk -v t="$THRESH" 'index($0,"time=")==1 && substr($0,6,16)>=t && index($0,"status=502") { n++ } END { print n + 0 }' /var/log/nginx/vllm-gateway-access.log)
+if [ -n "$G7t" ] && [ -f /var/log/nginx/vllm-gateway-access.log ]; then
+  G7b=$(awk -v t="$G7t" 'index($0,"time=")==1 && substr($0,6,19)>=t && index($0,"status=502") { n++ } END { print n + 0 }' /var/log/nginx/vllm-gateway-access.log)
 fi
-if [ "$G7a" = "200" ] && [ "$G7b" = "0" ]; then record G7 0 "healthz=$G7a recent_502=$G7b";
-else record G7 1 "healthz=$G7a recent_502=$G7b"; fi
+if [ "$G7a" = "200" ] && [ "$G7b" = "0" ] && [ -n "$G7t" ]; then record G7 0 "healthz=$G7a 502_since_last_PROBE_OK($G7t)=$G7b";
+else record G7 1 "healthz=$G7a since=$G7t 502=$G7b"; fi
 
 # ---------- G8 runtime matches intent ----------
 G8=$(ssh -n -o BatchMode=yes -o ConnectTimeout=10 node13 '
@@ -88,6 +92,22 @@ echo "$G8" | grep -q 'image' || ok8=0
 echo "$G8log" | grep -q '2,2[0-9][0-9],[0-9][0-9][0-9] tokens' || ok8=0
 if [ "$ok8" = "1" ]; then record G8 0 "cmdline=[$G8] kv=[$G8log]";
 else record G8 1 "cmdline=[$G8] kv=[$G8log]"; fi
+
+# ---------- G9 client parameter compatibility ----------
+if [ -f scripts/gateway/test_client_compat.py ]; then
+  G9=$(python3 scripts/gateway/test_client_compat.py 2>&1 | tail -1)
+else
+  G9="test_client_compat.py missing"
+fi
+case "$G9" in *"RESULT: PASS"*) record G9 0 "$G9";; *) record G9 1 "$G9";; esac
+
+# ---------- G10 gateway error bodies are JSON (401/413; 429 burst is in extended tests) ----------
+if [ -f scripts/gateway/test_error_responses.py ]; then
+  G10=$(python3 scripts/gateway/test_error_responses.py --skip-burst 2>&1 | tail -1)
+else
+  G10="test_error_responses.py missing"
+fi
+case "$G10" in *"RESULT: PASS"*) record G10 0 "$G10";; *) record G10 1 "$G10";; esac
 
 echo "---------------------------------------------"
 echo "GATES: PASS=$PASS FAIL=$FAIL"

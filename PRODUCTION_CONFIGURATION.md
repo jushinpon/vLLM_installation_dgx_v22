@@ -57,6 +57,15 @@ Repo files must stay byte-identical to `/home/vLLM_installation_dgx_v22`.
 - Soak override for this round: 2h per candidate (owner, ADR-0008); longer soak / leak test / live rollback drill still open (S6).
 - Decisions: `DECISIONS.md` ADR-0012 (A2 adopted), ADR-0013 (320K + repo-pipeline deploy).
 
+## Gateway error responses (2026-12-28)
+
+Gateway-generated errors are OpenAI-style JSON
+(`{"error":{"message":...,"type":...,"param":null,"code":...}}`, content-type
+`application/json`): 401 missing/invalid token, 413 body >100 MB, 429 rate or
+concurrency limit (with `Retry-After: 5`), 502 backend unavailable (also emitted
+by mel-normalizer when vLLM is down), 504 backend timeout. Upstream vLLM error
+bodies (400/404 etc.) pass through unchanged.
+
 ## Client notes (reasoning / images)
 - `reasoning_effort` via the gateway accepts `none|low|high|xhigh` directly; `minimal/medium/max/off` are rewritten by mel-normalizer (low/high/xhigh/none); a conflict with `chat_template_kwargs.enable_thinking` is resolved (enable_thinking wins). Direct to node13:8000 the native vLLM rule still applies (only none|low|high|xhigh + 400 on conflict).
 - Images: send OpenAI-style `image_url` parts; limit 8 images/prompt.

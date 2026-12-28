@@ -213,10 +213,27 @@ bash -n tests/api_contract_check.sh
 git diff --check
 ```
 
-After deployment verify: `/v1/models` reports `mel_llm` with
-`max_model_len: 320000`; one chat completion; one image request; contract 11/11;
-watchdog `PROBE_OK`; `nginx -t`; the active vLLM command line on node13
-(`--spec-method qwen4_exp_mtp --spec-tokens 1 --no-language-model-only …`).
+After deployment verify with the release gate runner (AGENTS.md "Definition of
+stable", gates G1–G10):
+
+```bash
+cd /home/vLLM_installation_dgx_v22 && bash scripts/gateway/run_release_gates.sh
+# expects: GATES: PASS=10 FAIL=0
+```
+
+Heavier sequence (low-traffic window; AGENTS.md T1–T7):
+
+```bash
+bash scripts/gateway/run_extended_tests.sh
+#  client compat, error bodies(+429 burst), concurrency/abort/reload,
+#  50K..300K context ladder + 4x100K concurrent, resilience drills, gates
+python3 scripts/benchmark/soak_smoke.py --duration 600     # short mixed soak
+```
+
+Every 5 minutes on master `/etc/cron.d/vllm_gateway_synthetic` runs
+`gateway_synthetic_probe.sh` (healthz, chat, medium effort, stream, 1 image) and
+appends `SYNTHETIC_OK` or `FAIL ...` to `/var/log/vllm_gateway_synthetic.log`
+(failures also to `/var/log/vllm_gateway_synthetic_failures.log`).
 Do not run load tests while student requests are active.
 
 ## Security / what is never committed
