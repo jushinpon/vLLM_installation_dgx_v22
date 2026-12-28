@@ -42,7 +42,7 @@ Long-context proof at 560K: a **340,001-token prompt** completed in 60.5 s
 | `--kv-cache-dtype nvfp4` | rejected | needs nightly vLLM for SM121 (upstream recipe note) |
 | BF16 weights variant (72.7 GB) | rejected | 72.7 GiB weights leave no KV room on 124.5 GiB |
 | MTP speculative decoding (`--speculative-config {"method":"mtp","num_speculative_tokens":3}`) | deferred to S14 | upstream feature available; baseline stability first; costs KV/compute |
-| vision encoder (multimodal) | rejected on GB10 | needs R595+ driver (CUDA 13.2); current 580.159.03 → `--language-model-only` |
+| vision encoder (multimodal) | **ENABLED 2026-12-28** | tested on driver 580.159.03 with vLLM 0.36: works (model load 37.4 GiB, KV 2,258,934 tokens / 7.06x @320K, image QA via :9000 OK). Earlier R595 note was an untested upstream recipe claim. |
 | `max_num_seqs` > 10 | not yet tested | validate in S14/S15 against KV and latency |
 
 ## How to re-measure

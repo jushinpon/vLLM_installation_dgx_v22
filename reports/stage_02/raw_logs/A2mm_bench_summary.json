@@ -1,0 +1,46 @@
+{
+  "label": "A2mm_bench",
+  "host": "node13",
+  "port": 8000,
+  "summaries": [
+    {
+      "phase": "single_c1",
+      "clients": 1,
+      "requests": 5,
+      "ok": 5,
+      "agg_tok_s": 38.20801079655949,
+      "per_client_tok_s": 38.20801079655949,
+      "ttft_p50": 0.12622904777526855,
+      "ttft_p95": 0.14009737968444824,
+      "single_tok_s_median": 52.373184998870855,
+      "failed": 0,
+      "wall_s": 24.47
+    },
+    {
+      "phase": "conc_4",
+      "clients": 4,
+      "requests": 8,
+      "ok": 8,
+      "agg_tok_s": 68.88559227208876,
+      "per_client_tok_s": 17.22139806802219,
+      "ttft_p50": 0.21005785465240479,
+      "ttft_p95": 0.2920506000518799,
+      "single_tok_s_median": 19.97573311675041,
+      "failed": 0,
+      "wall_s": 23.17
+    },
+    {
+      "phase": "conc_10",
+      "clients": 10,
+      "requests": 20,
+      "ok": 20,
+      "agg_tok_s": 198.01779673627684,
+      "per_client_tok_s": 19.801779673627685,
+      "ttft_p50": 0.2834509611129761,
+      "ttft_p95": 0.3213937282562256,
+      "single_tok_s_median": 23.819799645846274,
+      "failed": 0,
+      "wall_s": 19.78
+    }
+  ]
+}

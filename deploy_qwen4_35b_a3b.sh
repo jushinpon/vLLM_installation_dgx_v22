@@ -55,8 +55,8 @@ manager_common_args() {
 --tool-call-parser=qwen4
 --reasoning-parser=qwen4
 --default-chat-template-kwargs=
---limit-mm-per-prompt=
---language-model-only
+--limit-mm-per-prompt={"image":4}
+--no-language-model-only
 --speculative-method=$SPEC_METHOD
 --speculative-model=
 --num-speculative-tokens=$SPEC_TOKENS

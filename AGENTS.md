@@ -43,10 +43,13 @@ Reuse and improve existing working functionality; this is a brownfield repo.
   `--spec-method qwen4_exp_mtp --spec-tokens 1` (Qwen4 native MTP speculative decoding).
   Measured: single-user decode 51.7 tok/s vs 38.25 baseline (+35%); 3 x 2h soak, 0 failures;
   probes PASS; concurrency aggregate noisy (no claim).
+- Multimodal/vision ENABLED (2026-12-28): `--no-language-model-only --limit-mm-per-prompt '{"image":4}'`
+  (model load 37.4 GiB incl. vision tower; KV 2,258,934 tokens / 7.06x at 320K).
 - `--max-model-len 320000` (owner 2026-12-28; native model max 1,048,576; KV pool 2,336,568 tokens,
   max concurrency 7.30x at 320K). `--gpu-memory-utilization 0.75`, `--max-num-seqs 10`,
   `--max-num-batched-tokens 16384`, `--kv-cache-dtype fp8`, prefix caching + chunked prefill,
-  `--moe-backend triton`, `--tool-call-parser qwen4`, `--reasoning-parser qwen4`, `--language-model-only`.
+  `--moe-backend triton`, `--tool-call-parser qwen4`, `--reasoning-parser qwen4`.
+- Client note: `reasoning_effort` ∈ {xhigh,high,low,off}; never send `enable_thinking=false` together with `reasoning_effort=high` (400).
 - **Deploy only through the repo pipeline** — do NOT hand-edit the node13 launcher:
   on master `cd /home/vLLM_installation_dgx_v22 && bash deploy_qwen4_35b_a3b.sh --all`
   (defaults: `MAX_MODEL_LEN=320000`, `SPEC_METHOD=qwen4_exp_mtp`, `SPEC_TOKENS=1`).

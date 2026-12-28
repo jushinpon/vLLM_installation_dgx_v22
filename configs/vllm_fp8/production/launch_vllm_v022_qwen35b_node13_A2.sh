@@ -31,8 +31,8 @@ CMD=(
   --uvicorn-log-level info
 )
 CMD+=(--kv-cache-dtype 'fp8')
+CMD+=(--limit-mm-per-prompt '{"image":4}')
 CMD+=(--trust-remote-code)
-CMD+=(--language-model-only)
 CMD+=(--enable-prefix-caching)
 CMD+=(--enable-chunked-prefill)
 CMD+=(--moe-backend triton)

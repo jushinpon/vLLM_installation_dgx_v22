@@ -564,7 +564,6 @@ restart_backend() {
       --tool-call-parser=$OPT{tool_call_parser} \\
       --reasoning-parser=$OPT{reasoning_parser} \\
       --default-chat-template-kwargs="" \\
-      --limit-mm-per-prompt="" \\
       --performance-mode="" \\
       --optimization-level="" \\
 $watchdog_extra_args      --smoke-test-after-start

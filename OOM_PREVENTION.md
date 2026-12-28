@@ -26,7 +26,7 @@ Spec reference: DEPLOYMENT_STANDARD §17 (P0). Evidence: `evidence/S08/S08-accep
 ```
 --gpu-memory-utilization 0.75   (caps 91.22 GiB; keeps ~24 GiB out of KV)
 --kv-cache-dtype fp8
---language-model-only           (no vision encoder memory; also avoids R595 driver need)
+--language-model-only           (OPTIONAL text-only mode; vision now enabled by default, +0.84 GiB model memory)
 --max-model-len 560000          (validated; 5.15x concurrency at full ctx)
 --max-num-seqs 10
 --max-num-batched-tokens 16384

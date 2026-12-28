@@ -20,6 +20,8 @@
 
 | ADR-0013 | 2026-12-28 | Owner sets max context = **320000**; deployment re-done **through the repo pipeline** on master (`/home/vLLM_installation_dgx_v22/deploy_qwen4_35b_a3b.sh --all`). Repo changes: deploy_qwen4_35b_a3b.sh defaults (MAX_MODEL_LEN 320000, SPEC_METHOD qwen4_exp_mtp, SPEC_TOKENS 1), deploy_vllm4dgx_v022_qwen35b.pl allowlist +qwen4_exp_mtp, manage_lab_...pl watchdog template carries spec args and default max_model_len 320000. Verified: launcher max-model-len '320000' + spec lines, Qwen4ExpMTP loaded, KV 2,336,568 tokens / 7.30x, contract 11/11, probes PASS, watchdog reinstalled (spec args present) PROBE_OK, prod bench c1 median see raw_logs/A2_320k. Rollback: repo backup /root/codex_backups_a2_320k_20261228/ + node13 /local_opt/vllm-backup-v5/pre_a2_20261228T011151/. | accepted |
 
+| ADR-0014 | 2026-12-28 | **Multimodal (vision) enabled** in production: `--no-language-model-only --limit-mm-per-prompt '{"image":4}'` (owner complaint: previous 27B could read images). The earlier `--language-model-only` was a cautious reading of an upstream GB10 recipe note ("needs R595+"); tested on this node/vLLM it works: vision warmup OK, model load 37.4 GiB (+0.84), KV 2,258,934 tokens / 7.06x @320K, image via :9000 answered correctly ("Blue"), contract 11/11, probes PASS, bench c1 52.37 tok/s (no regression). Repo deploy script now defaults to multimodal; manager watchdog template no longer emits duplicate empty `--limit-mm-per-prompt`. MTP drafter stays text-only (warning logged) - target model verifies tokens. | accepted |
+
 ## Open questions (to resolve with measurements, not guesses)
 
 - Can MTP be enabled on Qwen4-35B-A3B with a Qwen4-native MTP head? (deployer currently allows dflash / qwen3_*_mtp only)

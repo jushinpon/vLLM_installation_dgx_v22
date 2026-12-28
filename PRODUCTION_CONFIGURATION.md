@@ -18,15 +18,17 @@
 - `--max-model-len 320000 --max-num-batched-tokens 16384 --max-num-seqs 10`
 - `--kv-cache-dtype fp8 --enable-prefix-caching --enable-chunked-prefill`
 - `--reasoning-parser qwen4 --enable-auto-tool-choice --tool-call-parser qwen4`
-- `--language-model-only --moe-backend triton`
+- `--no-language-model-only --limit-mm-per-prompt '{"image":4}' --moe-backend triton` (multimodal/vision ENABLED 2026-12-28 10:13 CST)
 - **`--spec-method qwen4_exp_mtp --spec-tokens 1`** (Qwen4 native MTP speculative decoding = A2)
 
-Measured at startup: model load 36.56 GiB, available KV 30.99 GiB → GPU KV cache 2,336,568 tokens,
-max concurrency 7.30x for 320,000-token requests (with 560K it was 4.35x).
+Measured at startup: model load 37.4 GiB (incl. vision tower), available KV 29.68 GiB → GPU KV cache 2,258,934 tokens,
+max concurrency 7.06x for 320,000-token requests (text-only profile was 2,336,568 tokens / 7.30x).
+Vision warmup OK (`qwen_vl_triton_warmup`); image request via :9000 verified ("Blue" for a blue PNG, content+reasoning).
+MTP note: Qwen4ExpMTP drafter is text-only ("does not support external multimodal embeddings"); target model verifies all tokens.
 MTP: mean acceptance length ~1.74 (bench), draft acceptance ~74% on real prompts, 100% on short probes.
 
 ## Measured performance (same harness on GB10; see BENCHMARK_COMPARISON.md)
-- c=1 decode median: **51.7 tok/s** (A2) vs 38.25 (A0 baseline) → +35%
+- c=1 decode median: **51.7–52.4 tok/s** (A2, with/without vision) vs 38.25 (A0 baseline) → +35%
 - c=1 TTFT p50 0.126 s; c=10 agg ~190–195 tok/s (aggregate numbers are noisy across repeats; no ranking claim)
 - 2h soak x3 (A2/A3/A4): 120 samples each, 0 health/chat failures, 0 OOM/crash
 - API contract at :9000: 11/11 PASS; probes (chat, 391, tool call, thinking, streaming, JSON mode) PASS
@@ -54,3 +56,7 @@ Repo files must stay byte-identical to `/home/vLLM_installation_dgx_v22`.
 - No model/engine/weight/URL/key/alias/permission change without owner approval; precision stays FP8.
 - Soak override for this round: 2h per candidate (owner, ADR-0008); longer soak / leak test / live rollback drill still open (S6).
 - Decisions: `DECISIONS.md` ADR-0012 (A2 adopted), ADR-0013 (320K + repo-pipeline deploy).
+
+## Client notes (reasoning / images)
+- `reasoning_effort` accepts only `xhigh|high|low|off`; do NOT combine `chat_template_kwargs.enable_thinking=false` with `reasoning_effort=high` (vLLM returns 400 conflict).
+- Images: send OpenAI-style `image_url` parts; limit 4 images/prompt.
