@@ -1,301 +1,192 @@
-# DGX Spark Qwen3.8 vLLM/DFlash2 — cluster195 Deployment
+# DGX Spark (GB10) Qwen4 serving — cluster195 deployment
 
-> **Production source of truth (2026-10-20):** cluster195 runs
-> Qwen3.8-27B-NVFP4 with `deploy_qwen38_27b_dflash2.sh`. Older Qwen3.6/MTP
-> values are historical documentation only.
-
-This repository contains the operational and reproducible deployment tools for
-the DGX Spark (GB10, aarch64) inference service:
+> **Current production (2026-12-28):** `Qwen4-35B-A3B-FP8` served as `mel_llm`
+> on node13, vLLM 0.36.1 (v0.36.0 line) behind nginx on the master (`:9000`).
+> Active profile = **A2** (`--spec-method qwen4_exp_mtp --spec-tokens 1`),
+> `--max-model-len 320000`, multimodal (vision) enabled.
+> Deploy with `bash deploy_qwen4_35b_a3b.sh --all`.
+> Older profiles (Qwen3.6, Qwen3.8-27B NVFP4 / DFlash2) are historical only.
 
 ```text
-student/Hermes -> nginx on master:9000 -> vLLM on node13:8000
+student / Hermes -> nginx on master :9000 -> vLLM on node13 :8000
 ```
 
-The model is served as `mel_llm`. Several script and watchdog filenames retain
-the historical `qwen35b` suffix for compatibility with existing cron entries;
-that suffix does not identify the current model.
+Branch note: the current deployment (Qwen4) lives on **`v5-stage-gated`**;
+`main` still holds the older Qwen3.6/Qwen3.8 history. Clone with
+`git checkout v5-stage-gated`.
+
+The model alias is `mel_llm` (never renamed). Several scripts and the watchdog
+keep the historical `qwen35b` suffix for cron compatibility; the suffix does
+not identify the model. The vLLM runtime directory is still named
+`vllm-install-qwen38-v0271` (historical path, reused for Qwen4).
+
+## Read first (order matters)
+
+| Document | What it is |
+|---|---|
+| `AGENTS.md` | Rules for any agent working on this repo/cluster (read before changing anything) |
+| `PRODUCTION_CONFIGURATION.md` | Exact live launch flags, memory/KV measurements, backups, rollback, client notes |
+| `DECISIONS.md` | ADR-0001…0014: why A2, why 320K, why multimodal, why Bifrost is deferred |
+| `REDEPLOY_NEW_MACHINE.md` | End-to-end runbook to rebuild the whole stack on a new master+backend |
+| `IDEAS.md` | Non-negotiable constraints (no API-URL/key/alias/permission changes, no secrets in git, no unapproved precision downgrade, …) |
+| `FINAL_SETTINGS_REPORT.md`, `BENCHMARK_COMPARISON.md`, `HANDOFF_FP8.md` | Measured S2 results (A0/A2/A3/A4), comparison tables, session handoff |
+| `reports/stage_00…07/` | Stage gates, raw logs, `weights_sha256.txt`, baseline manifests |
+| `DEPLOYMENT_STANDARD.md`, `SPEC.md`, `API_CONTRACT.md`, `PROTECTED_SCOPE.md`, `VERIFICATION_PLAN.md`, `REQUIREMENTS_TRACEABILITY.md` | Standards, spec and traceability |
 
 ## Current production profile
 
 | Setting | Value |
 |---|---|
-| Target model | `/local_opt/vllm-models/nvidia-Qwen3.8-27B-NVFP4` |
-| vLLM source | `6e448d0ea9bf3d88d898b65449ca6dc2aec170ac` plus DFlash2 patch |
-| vLLM runtime | `0.27.2.dev0+g6e448d0ea.d20260923` |
-| `gpu-memory-utilization` | `0.85` |
-| `max-model-len` | `131072` |
-| `max-num-batched-tokens` | `16384` |
-| `max-num-seqs` | `10` |
-| `kv-cache-dtype` | `fp8` |
-| multimodal | enabled, up to `{"image":4}` per prompt |
-| speculative decoding | DFlash2, `7` tokens |
-| thinking | disabled by default |
-| performance | throughput mode, optimization level `2` |
-| gateway rate limit | `60` requests/minute per student |
+| Served alias / backend | `mel_llm`; `node13:8000` (systemd `vllm-mel.service`, `Restart=no`) |
+| Model weights | `/local_opt/vllm-models/Qwen-Qwen4-35B-A3B-FP8` (FP8 block-wise, 33 safetensors, 58.7 GiB, native context 1,048,576) |
+| vLLM runtime | `0.36.1.dev0+g770a0d5ea.d20261225` (editable source of tag `v0.36.0`, commit `770a0d5eab`; torch 2.14.0+cu130, torchvision 0.29.1, flashinfer 0.7.6.post1, triton 3.8.0) |
+| `gpu-memory-utilization` | `0.75` |
+| `max-model-len` | `320000` (owner decision ADR-0013; native limit 1,048,576) |
+| `max-num-batched-tokens` / `max-num-seqs` | `16384` / `10` |
+| `kv-cache-dtype` | `fp8` + `--enable-prefix-caching --enable-chunked-prefill` |
+| MoE / parsers | `--moe-backend triton`, `--reasoning-parser qwen4`, `--tool-call-parser qwen4 --enable-auto-tool-choice` |
+| Speculative decoding (A2) | `--spec-method qwen4_exp_mtp --spec-tokens 1` (vLLM logs a warning that this method is renamed to `mtp`; draft is text-only) |
+| Multimodal | `--no-language-model-only --limit-mm-per-prompt '{"image":4}'` (vision warmup `qwen_vl_triton_warmup`; up to 4 images per prompt) |
+| Thinking | off by default via client (`chat_template_kwargs.enable_thinking=false`); reasoning parser returns `reasoning` field when thinking is on |
 
-The latest low-impact sequential benchmark was `27.46 completion tok/s` with
-DFlash2 and `9.63 tok/s` without speculative decoding. These are sequential
-measurements, not a production concurrency/load guarantee.
+Measured at startup (A2, production, 2026-12-28): model load **37.4 GiB**
+(includes vision tower), available KV 29.68 GiB → **2,258,934 tokens**,
+max concurrency **7.06×** for 320,000-token requests. Readiness takes about
+3.5–4 min (FlashInfer autotune + vision warmup + KV sizing).
+`reports/stage_02/raw_logs/` keeps the raw evidence.
 
-### Gateway concurrency
+Measured performance (same harness, GB10):
 
-nginx generates real `limit_conn` zones. Limits are active HTTP inference
-connections per authenticated student:
-
-| Student class | Active limit | Overflow |
-|---|---:|---|
-| Default | 4 | HTTP 429 |
-| `dsh` | 6 | HTTP 429 |
-| `hermes` | 6 | HTTP 429 |
-| `jsp` | 6 | HTTP 429 |
-
-The default is in `gateway_config.json`; `dsh`, `hermes`, and `jsp` overrides
-are in the protected runtime student records. Tokens and generated nginx files
-are never committed.
-
-### Watchdog and planned restarts
-
-`/usr/local/sbin/vllm_qwen35b_watchdog.sh` runs every two minutes. It performs
-a real `/v1/chat/completions` probe and restarts the backend after three
-consecutive failures, with a 15-minute cooldown. The manager writes a
-maintenance marker before a planned model load so the watchdog cannot race it.
-If node13 itself is unreachable, the watchdog can only record the failure; a
-host reboot or hardware recovery is required first.
-
-After a host reboot, run:
-
-```bash
-cd /home/vLLM_installation_dgx_v22
-bash ./deploy_qwen38_27b_dflash2.sh --deploy
-/usr/local/sbin/vllm_qwen35b_watchdog.sh
-```
-
-The final command should append `PROBE_OK` to
-`/var/log/vllm_qwen35b_watchdog.log`.
-
----
-
-## Quick Reference
-
-| Component | Host | Port | Config Dir |
-|-----------|------|------|------------|
-| Gateway (nginx) | master (cluster195) | 9000 | `/etc/nginx/conf.d/vllm-gateway.conf` |
-| Backend (vLLM) | node13 | 8000 | `/local_opt/vllm-service-qwen35b/` |
-| Install root | node13 | — | `/local_opt/vllm-install-qwen38-v0271/` |
-| Model storage | node13 | — | `/local_opt/vllm-models/` |
-| Scripts | master | — | `./` |
-
----
-
-## Directory Structure
-
-```
-./
-├── deploy_nginx_gateway_v022_qwen35b.pl      # Nginx gateway installer/manager
-├── manage_lab_vllm_nginx_from_master_v022_qwen35b.pl  # Main orchestrator (nginx)
-├── deploy_vllm4dgx_v022_qwen35b.pl           # Backend vLLM deployer (node13)
-├── bootstrap_new_cluster_v022_qwen35b.sh     # New-machine bootstrap wrapper
-├── install_vllm-v022.sh                      # One-click installer
-├── deploy_qwen38_27b_dflash2.sh               # Current production wrapper
-├── apply_vllm_dflash2_patch_20261020.sh       # Exact source patch
-├── configure_gateway_student_limits_20261020.sh # dsh/hermes limits
-├── smoke_test_vllm_v022_qwen35b_a3b.sh       # Backend smoke test
-├── download_model_on_backend_v022_qwen35b.pl # Model downloader
-├── test_vllm_ps_v022_qwen35b_a3b.pl          # Process status checker
-├── benchmark_vllm_token_rate_v022_qwen35b.pl # Token rate benchmark
-├── run_model_benchmarks.sh                   # Legacy benchmark runner
-├── run_vllm_sweep.sh                         # Legacy parameter sweep
-├── continue_sweep.sh                         # Legacy sweep continuation
-├── nemotron_param_sweep.sh                   # Legacy Nemotron sweep
-├── opencode_quality_ab.sh                    # Legacy A/B quality test
-├── Perl_gateway/                             # Legacy Perl gateway scripts
-│   ├── deploy_lab_vllm_gateway_v022_qwen35b.pl
-│   ├── manage_lab_vllm_from_master_v022_qwen35b.pl
-│   └── clean-lab-vllm-slots_v022.sh
-└── README.md
-```
-
----
+- c=1 decode median **51.7–52.4 tok/s** (A2 with/without vision) vs **38.25** for A0 (no MTP) → **+35%**
+- c=1 TTFT p50 ~0.13 s; aggregate c=10 figures are noisy across repeats (190–240), no ranking claim
+- 2 h soaks for A2/A3/A4: 120 samples each, 0 health/chat failures, 0 OOM; API contract 11/11 PASS
 
 ## Architecture
 
 ```
                        ┌─────────────┐
-  Student ──:9000 ──▶  │   nginx     │  (auth via map + rate limiting)
-                       │  (master)   │
-                       └──────┬──────┘
+  student / Hermes ──▶ │   nginx     │  :9000 (master)
+                       │  (master)   │  bearer token -> student_id (sha256 map),
+                       └──────┬──────┘  limit_req 60 r/min, limit_conn 4 (2/4/6 tiers)
                               │ proxy_pass
                               ▼
                        ┌─────────────┐
-                       │  vLLM       │  (backend on node13)
-                       │  :8000      │
+                       │  vLLM V1    │  node13 :8000 (systemd vllm-mel.service)
+                       │  :8000      │  A2: MTP-1, 320K, FP8 KV, vision on
                        └─────────────┘
+   master cron: /usr/local/sbin/vllm_qwen35b_watchdog.sh every 2 min (probe :9000 + backend; 3 fails -> restart)
 ```
 
-- **nginx** handles authentication (Bearer token → student ID via `map`), rate limiting (`limit_req_zone` per token), and reverse proxying.
-- **SELinux**: `httpd_can_network_connect` enabled automatically.
-- **Firewall**: Port 9000 opened automatically.
+- **nginx** is the only student-facing auth/limit layer; tokens are sha256-hashed in the map, raw tokens live in `/local_opt/lab-vllm-gateway/config/students_tokens.json` (0600, never committed).
+- **vLLM** is reached only from the master (candidate Bifrost path on `:8008`/`:8009`/`:8081` exists but is **not** in the production path — ADR-0004).
+- **Watchdog** is the only automatic restart authority; a maintenance marker suppresses it during planned restarts.
 
----
+## Quick reference
 
-## Installation
+| Component | Host | Port | Path |
+|---|---|---|---|
+| Gateway (nginx) | master | 9000 | `/etc/nginx/conf.d/vllm-gateway.conf` |
+| Gateway config / tokens | master | — | `/local_opt/lab-vllm-gateway/config/{gateway_config.json,students_tokens.json}` |
+| Backend service stack | node13 | 8000 | `/local_opt/vllm-service-qwen35b/` (launcher in `bin/`, logs in `hosts/node13/logs/`) |
+| vLLM runtime | node13 | — | `/local_opt/vllm-install-qwen38-v0271/` (venv `.vllm/`, source `vllm/`) |
+| Model weights | node13 | — | `/local_opt/vllm-models/Qwen-Qwen4-35B-A3B-FP8/` |
+| Watchdog | master | — | `/usr/local/sbin/vllm_qwen35b_watchdog.sh`, cron `/etc/cron.d/vllm_qwen35b_watchdog`, state `/var/lib/vllm_qwen35b_watchdog/` |
+| Repo (deployment copy) | master | — | `/home/vLLM_installation_dgx_v22/` (must stay byte-identical to this repository) |
 
-### Reproducible Qwen3.8/DFlash2 rebuild (current production)
+## Repository contents
 
-Run the following from the cluster195 master unless noted otherwise. The
-master is an administrative gateway; vLLM and GPU workloads run only on
-node13.
+Current chain (use these):
 
-1. Clone the repository on the master and copy the checked-out source to
-   node13. The installer needs the patch files locally on node13.
+| File | Role |
+|---|---|
+| `deploy_qwen4_35b_a3b.sh` | Production entry point (`--deploy`, `--watchdog`, `--all`, `--backend-host`). Defaults: 320000, MTP-1, gpu 0.75, multimodal args |
+| `manage_lab_vllm_nginx_from_master_v022_qwen35b.pl` | Orchestrator on master (backend restart, watchdog install, nginx setup, student management, status) |
+| `deploy_vllm4dgx_v022_qwen35b.pl` | Backend deployer (writes node13 launcher + `vllm-mel.service`, smoke test) |
+| `deploy_nginx_gateway_v022_qwen35b.pl` | Installs nginx if needed and generates `vllm-gateway.conf` from tokens/config |
+| `install_vllm-v022.sh` | vLLM runtime installer; use `--profile qwen4-v036` |
+| `download_model_on_backend_v022_qwen35b.pl` | HF downloader on the backend (no Qwen4 preset; pass `--repo-id`/`--dest-dir`) |
+| `tests/api_contract_check.sh` | 11-check API contract gate (run on master; never prints tokens) |
+| `scripts/benchmark/{bench_candidate.py,probes.py}` | Concurrency benchmark; correctness probes (raw endpoint, no auth) |
+| `scripts/monitoring/soak_candidate.py` | Light soak sampler (`--base`, `--out`, `--duration-h`, `--interval`) |
+| `scripts/deployment/` | One-off deployment/maintenance helpers used during S2/A2/multimodal rollout |
+| `configs/vllm_fp8/{production,candidates}/` | Saved production launcher snapshot and candidate launch scripts |
+| `reports/stage_00…07/` | Stage evidence, raw logs, `weights_sha256.txt` |
 
-```bash
-git clone https://github.com/jushinpon/vLLM_installation_dgx_v22.git \
-  /home/vLLM_installation_dgx_v22
-cd /home/vLLM_installation_dgx_v22
-rsync -a --delete --exclude .git/ ./ \
-  root@node13:/home/vLLM_installation_dgx_v22/
-```
+Legacy / historical — **do not use for current production**:
+`README_dflash2.md`, `patches/vllm_dflash2_20261020.patch`, `patch_20260630/`,
+`deploy_qwen38_27b_dflash2.sh`, `deploy_qwen38_27b_native_v0271.sh`,
+`bootstrap_new_cluster_v022_qwen35b.sh` (Qwen3.6 bootstrap),
+`configure_gateway_student_limits_20261020.sh`, `run_*_sweep.sh`, `Perl_gateway/`.
 
-2. Rebuild the exact vLLM environment on node13:
-
-```bash
-ssh root@node13 \
-  'cd /home/vLLM_installation_dgx_v22 && \
-   bash install_vllm-v022.sh --profile qwen38-v0271 \
-     --install-dir /local_opt/vllm-install-qwen38-v0271'
-```
-
-The profile pins the base vLLM commit, installs the CUDA 13 Python stack,
-applies `patches/vllm_dflash2_20261020.patch` and the DFlash2 source files,
-and builds vLLM. The captured package set is recorded in
-`requirements_qwen38_dflash2_20261020.txt`.
-
-3. Provision the model artifacts under `/local_opt/vllm-models/`, then deploy:
-
-```bash
-bash ./deploy_qwen38_27b_dflash2.sh --all
-bash ./configure_gateway_student_limits_20261020.sh
-```
-
-The wrapper deploys the multimodal DFlash2 profile and installs the generated
-watchdog. The second command applies the non-secret `dsh=6` and `hermes=6`
-gateway overrides after student tokens have been provisioned. For an existing
-installation, use `--deploy` or `--watchdog` independently.
-
-The NVIDIA model weights, DFlash2 draft weights, student tokens, private keys,
-logs, caches, and generated `/etc/nginx` or `/usr/local/sbin` files are runtime
-artifacts and are intentionally not stored in GitHub.
-
-See `README_dflash2.md` for the exact patch inventory and validation record.
-
-### New Machine Bootstrap
-
-After cloning this repo on the master node, use the legacy bootstrap wrapper only for a new
-cluster. It copies the repo to the backend node, installs vLLM, downloads the
-Qwen3.6 35B-A3B FP8 legacy model, deploys the backend and nginx gateway, and installs
-the cron watchdog. This path is not the current Qwen3.8 DFlash2 production deployment; use deploy_qwen38_27b_dflash2.sh instead.
-
-Prerequisites before running the bootstrap:
-
-- Run from the master node.
-- Passwordless SSH from master to backend works, for example `ssh root@node13 hostname`.
-- Backend has a working NVIDIA driver, CUDA runtime, `nvidia-smi`, and enough disk space under `/local_opt`.
-- `uv` is installed on the backend, or install it first with the standard Astral `uv` installer.
-- Hugging Face access is configured if the selected model requires authentication.
-- The target backend hostname is known, usually `node13` on cluster195.
-
-Recommended end-to-end flow for a fresh machine:
-
-1. Clone this repo on the master node.
-2. Confirm master can SSH to the backend as root without a password.
-3. Confirm the backend has NVIDIA driver/CUDA, enough `/local_opt` disk space, and `uv`.
-4. Run bootstrap with `--dry-run`.
-5. Run bootstrap with `--full-install`.
-6. Verify gateway, backend model name, `131072` context, and watchdog log.
-7. Add or rotate student tokens with the gateway manager.
-8. Export the student token as `VLLM_API_KEY` before running benchmarks.
-
-```bash
-cd /home/vLLM_installation_dgx_v22
-bash bootstrap_new_cluster_v022_qwen35b.sh --full-install \
-  --backend-host=node13
-```
-
-For a machine that already has vLLM and the model installed, only reapply the
-runtime and gateway settings:
-
-```bash
-cd /home/vLLM_installation_dgx_v22
-bash bootstrap_new_cluster_v022_qwen35b.sh --apply-only \
-  --backend-host=node13
-```
-
-### Native Qwen3.8-27B Profile (alternative, non-production)
-
-`deploy_qwen38_27b_native_v0271.sh` deploys
-`Frozenlock/Qwen3.8-27B-int4-AutoRound` without Docker. It uses the
-repository installer, downloader, backend manager, smoke test, and watchdog,
-but keeps its runtime roots isolated from the legacy Qwen3.6 installation.
-It intentionally preserves the existing backend contract: port `8000`, served
-model name `mel_llm`, default `enable_thinking=false`, and the existing gateway
-configuration. No Hermes provider or model-name change is required.
-
-Run these commands on the master node:
+## Operations
 
 ```bash
 cd /home/vLLM_installation_dgx_v22
 
-# Build the isolated native runtime from v0.27.1 source, then fetch its checkpoint.
-bash ./deploy_qwen38_27b_native_v0271.sh --install
-bash ./deploy_qwen38_27b_native_v0271.sh --download
-
-# Deploy the isolated native experiment only when explicitly requested.
-bash ./deploy_qwen38_27b_native_v0271.sh --deploy
-
-# Install its watchdog after smoke/benchmark checks.
-bash ./deploy_qwen38_27b_native_v0271.sh --watchdog
-```
-
-## Health checks and operations
-
-```bash
+# status / smoke
 perl manage_lab_vllm_nginx_from_master_v022_qwen35b.pl status
 perl manage_lab_vllm_nginx_from_master_v022_qwen35b.pl backend-smoke
 curl -s http://127.0.0.1:9000/healthz
-ssh root@node13 'curl -s http://127.0.0.1:8000/v1/models'
-tail -20 /var/log/vllm_qwen35b_watchdog.log
-nginx -t && systemctl reload nginx
+
+# deploy (only via the repo pipeline — never edit node13's launcher by hand)
+bash deploy_qwen4_35b_a3b.sh --all
+
+# contract gate (11 checks; reads a student token from the protected file)
+bash tests/api_contract_check.sh
+
+# watchdog
+tail -20 /var/log/vllm_qwen35b_watchdog.log        # expect PROBE_OK
+touch /var/lib/vllm_qwen35b_watchdog/maintenance  # silence during manual work
+rm -f /var/lib/vllm_qwen35b_watchdog/maintenance  # re-arm
 ```
 
-Expected results are model `mel_llm`, healthy gateway/backend endpoints, and a
-watchdog `PROBE_OK`. A planned model load may temporarily log
-`PROBE_SKIPPED maintenance_active`.
+After a host reboot on node13:
 
-Gateway limit commands:
+```bash
+cd /home/vLLM_installation_dgx_v22
+bash deploy_qwen4_35b_a3b.sh --all
+/usr/local/sbin/vllm_qwen35b_watchdog.sh
+```
+
+The last command should append `PROBE_OK` to `/var/log/vllm_qwen35b_watchdog.log`.
+
+### Watchdog and planned restarts
+
+`/usr/local/sbin/vllm_qwen35b_watchdog.sh` runs every two minutes from
+`/etc/cron.d/vllm_qwen35b_watchdog`. It performs a real probe against `:9000`
+(and checks the candidate components if present) and restarts the backend after
+three consecutive failures, with a cooldown. Its restart profile is generated by
+`install-watchdog` from the same arguments as the deployment, so it carries
+`--max-model-len=320000 --spec-method=qwen4_exp_mtp --spec-tokens=1
+--no-language-model-only --limit-mm-per-prompt '{"image":4}'`. Planned model
+loads write the maintenance marker automatically so the watchdog cannot race
+them. If node13 itself is unreachable, the watchdog only records the failure.
+
+### Gateway limits and students
+
+| Item | Default |
+|---|---|
+| `rpm_limit` | 60 requests/minute per student (burst 20) |
+| `max_concurrent_per_student` | 4 (`limit_conn`; per-student overrides stored in `students_tokens.json`, e.g. 6) |
+| timeouts | client 300 s, downstream 600 s, hard 900 s |
+| request body cap | 100 MB (`client_max_body_size`) |
 
 ```bash
 perl deploy_nginx_gateway_v022_qwen35b.pl list-students
-perl deploy_nginx_gateway_v022_qwen35b.pl \
-  set-student-limits --student-id=dsh --max-concurrent=6
-perl deploy_nginx_gateway_v022_qwen35b.pl \
-  set-student-limits --student-id=hermes --max-concurrent=6
-perl deploy_nginx_gateway_v022_qwen35b.pl \
-  set-student-limits --student-id=jsp --max-concurrent=6
+perl manage_lab_vllm_nginx_from_master_v022_qwen35b.pl add-student --student-id=ID   # prints a new token once
+perl deploy_nginx_gateway_v022_qwen35b.pl set-student-limits --student-id=ID --max-concurrent=6
+perl deploy_nginx_gateway_v022_qwen35b.pl set-student-limits --student-id=ID --rpm-limit=120
 ```
 
-## Runtime paths
+### Client notes
 
-| Component | Location |
-|---|---|
-| Backend service stack | `/local_opt/vllm-service-qwen35b/` |
-| vLLM environment | `/local_opt/vllm-install-qwen38-v0271/` |
-| Model weights | `/local_opt/vllm-models/` |
-| Generated watchdog | `/usr/local/sbin/vllm_qwen35b_watchdog.sh` |
-| Watchdog log/state | `/var/log/vllm_qwen35b_watchdog.log`, `/var/lib/vllm_qwen35b_watchdog/` |
-| nginx config | `/etc/nginx/conf.d/vllm-gateway.conf` |
-| Gateway config | `/local_opt/lab-vllm-gateway/config/gateway_config.json` |
-| Student tokens | `/local_opt/lab-vllm-gateway/config/students_tokens.json` |
+- Alias is `mel_llm`; no client-side URL/key changes when the backend profile changes.
+- `reasoning_effort` accepts only `xhigh|high|low|off`. Never combine
+  `chat_template_kwargs.enable_thinking=false` with `reasoning_effort=high`
+  (vLLM returns 400 conflict).
+- Images: send OpenAI-style `image_url` content parts; max 4 images per prompt.
+- Sending vision tokens with `--language-model-only` (text-only) returns
+  `400 At most 0 image(s) may be provided`.
 
 ## Validation before commit or deployment
 
@@ -303,19 +194,25 @@ perl deploy_nginx_gateway_v022_qwen35b.pl \
 perl -c manage_lab_vllm_nginx_from_master_v022_qwen35b.pl
 perl -c deploy_vllm4dgx_v022_qwen35b.pl
 perl -c deploy_nginx_gateway_v022_qwen35b.pl
+bash -n deploy_qwen4_35b_a3b.sh
 bash -n install_vllm-v022.sh
-bash -n apply_vllm_dflash2_patch_20261020.sh
-bash -n deploy_qwen38_27b_dflash2.sh
-bash -n configure_gateway_student_limits_20261020.sh
-bash -n capture_vllm_forensics_v022.sh
 bash -n smoke_test_vllm_v022_qwen35b_a3b.sh
+bash -n capture_vllm_forensics_v022.sh
+bash -n tests/api_contract_check.sh
 git diff --check
 ```
 
-After deployment, verify `/v1/models`, one real chat completion, `nginx -t`,
-the watchdog log, and the active vLLM command line on node13. Do not run load
-tests while student requests are active.
+After deployment verify: `/v1/models` reports `mel_llm` with
+`max_model_len: 320000`; one chat completion; one image request; contract 11/11;
+watchdog `PROBE_OK`; `nginx -t`; the active vLLM command line on node13
+(`--spec-method qwen4_exp_mtp --spec-tokens 1 --no-language-model-only …`).
+Do not run load tests while student requests are active.
 
-For the exact DFlash2 patch inventory and benchmark record, read
-`README_dflash2.md`. Historical Qwen3.6 deployment and rollback notes remain
-under `patch_20260630/` and must not be used as the current production profile.
+## Security / what is never committed
+
+Model weights, HF/API tokens, student tokens, private keys, logs, caches,
+`/etc/nginx` and `/usr/local/sbin` generated files, and Bifrost secrets
+(`/root/.bifrost_secrets`) are runtime artifacts and are never stored in GitHub.
+Do not paste tokens or keys into reports, commits or logs.
+
+For a fresh machine (new master + backend) follow `REDEPLOY_NEW_MACHINE.md`.
