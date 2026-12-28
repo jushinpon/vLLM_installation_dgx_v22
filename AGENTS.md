@@ -67,6 +67,55 @@ Reuse and improve existing working functionality; this is a brownfield repo.
   `systemctl restart vllm-mel.service`, verify `GW=http://127.0.0.1:9000 bash /root/api_contract_check.sh`
   → `passed=11 failed=0`, then run `scripts/benchmark/probes.py http://node13:8000`.
 
+## Definition of stable — mandatory release gate (added 2026-12-28)
+
+Every deploy/setting change must pass ALL gates below before anyone may call the
+service "stable" / report PASS. A missing gate = NOT PASS (no verbal claims
+without the command output + timestamp).
+
+| # | Gate | Command (run on master) | Pass criterion |
+|---|---|---|---|
+| G1 | API contract | `bash /root/api_contract_check.sh` (repo copy: `bash tests/api_contract_check.sh`) | `passed=11 failed=0` |
+| G2 | reasoning parameter compatibility | `python3 scripts/gateway/test_reasoning_normalizer.py` | `RESULT: PASS (fails=0)` — covers medium/minimal/max/off, enable_thinking conflicts, SSE, tools, JSON mode, 5 images, 9-image 400, `/v1/models` |
+| G3 | image limit | `python3 scripts/deployment/mm_images_check.py` | 4/5/8 images → 200 (echoes count); 9 images → 400 `At most 8 image(s)`; 5 images via `:9000` → 200 |
+| G4 | correctness probes | `python3 scripts/benchmark/probes.py http://node13:8000` | `PROBES PASS` |
+| G5 | watchdog / auto-recovery | `tail -1 /var/log/vllm_qwen35b_watchdog.log`; `ssh node13 systemctl is-active vllm-mel.service` | `PROBE_OK` within 2 min of the change; service `active` |
+| G6 | gateway components | `systemctl is-active mel-normalizer nginx`; `grep 'proxy_pass http' /etc/nginx/conf.d/vllm-gateway.conf` | both active; nginx upstream is `127.0.0.1:8010` (normalizer in path); `nginx -t` OK |
+| G7 | no silent outage | nginx access log status count around the change; `curl -s http://127.0.0.1:9000/healthz` | 0 new 502 during the change; healthz 200 |
+| G8 | runtime matches intent | running vLLM cmdline shows `--spec-method qwen4_exp_mtp --spec-tokens 1 --limit-mm-per-prompt '{"image":8}' --max-model-len 320000`; startup log `Model loading took 37.4 GiB`, `GPU KV cache size: 2,258,934 tokens / 7.06x` (approx) | matches the agreed profile |
+
+One-command runner (runs G1–G8, prints PASS/FAIL per gate, exit 0 only if all pass):
+
+```bash
+cd /home/vLLM_installation_dgx_v22 && bash scripts/gateway/run_release_gates.sh
+# expects: GATES: PASS=8 FAIL=0
+```
+
+Current status (2026-12-28, last run): `GATES: PASS=8 FAIL=0`.
+
+Incident-derived rules (from 2026-12-28; do not repeat):
+
+- **Downtime needs explicit owner approval and a low-traffic window.** Stopping
+  `vllm-mel.service` for a candidate test at 11:33–11:40 CST produced 30 student
+  HTTP 502s. Before any such change: write `/var/lib/vllm_qwen35b_watchdog/maintenance`
+  (`date +%s`), stop, test, restore, verify G1+G5+G7. Never stop production
+  mid-day without telling the owner first.
+- **Do not pin conflicting thinking settings in Hermes.** `mel_vllm-reasoning`
+  must NOT carry `extra_body.chat_template_kwargs.enable_thinking: true` while
+  Hermes sends `reasoning_effort` (400 `conflict thinking settings`, which made
+  Hermes fall back to another provider). After any Hermes config change verify
+  `hermes chat --provider custom:mel_vllm-reasoning --reasoning none` and `--reasoning high` both answer.
+- **Clients send OpenAI reasoning values the Qwen4 renderer rejects**
+  (minimal/medium/max/off and mixed with enable_thinking). The gateway path
+  (:9000 → mel-normalizer :8010 → node13:8000) normalizes them; direct calls to
+  node13:8000 keep the native vLLM rules. Any new incompatibility found in
+  production becomes a new gate row here before it is fixed.
+- **Image count**: the prompt limit is 8 per request (`--limit-mm-per-prompt '{"image":8}'`);
+  a 9-image request must return a clean 400 message (`At most 8 image(s)`).
+- 400 responses are not logged with bodies by nginx; classify by request_length
+  (large: image payloads, small: parameter conflicts) and re-create the case in
+  G2/G3 tests rather than guessing.
+
 ## FP8 optimization project state (2026-12-27/28)
 
 - Brief/plan `IDEAS.md`; state `FP8_TASK_STATE.json`; decisions `DECISIONS.md`;
